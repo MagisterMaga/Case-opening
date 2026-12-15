@@ -3,101 +3,982 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Case Opening</title>
+<title>CASELAB — Case Opening & Upgrader</title>
 <style>
-:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2742;--text:#eef3ff;--muted:#91a0bd;--line:#2b3a5b;--gold:#ffc857;--accent:#6c8cff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#263a68 0,#0b1020 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-.logo{font-size:23px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--gold)}.wallet{background:#17233c;border:1px solid var(--line);border-radius:14px;padding:10px 15px;font-weight:800;color:var(--gold)}
-h1{font-size:clamp(25px,4vw,38px);margin:10px 0 6px}.sub{color:var(--muted);margin:0 0 22px}
-.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:18px}.panel{background:linear-gradient(180deg,#17223b,#111a2d);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 40px #0003}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;font-size:17px}
-.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.case{border:1px solid var(--line);background:#101a2d;color:var(--text);border-radius:13px;padding:12px 8px;cursor:pointer;text-align:center;transition:.18s}.case:hover,.case.active{border-color:var(--accent);background:#1b2b4d;transform:translateY(-2px)}.case .emoji{font-size:28px;display:block;margin-bottom:5px}.case small{display:block;color:var(--muted);margin-top:3px}
-.reel-shell{position:relative;overflow:hidden;border:1px solid #3b4e76;background:#0a1222;border-radius:15px;padding:13px 0;margin:12px 0 10px}
-.reel{display:flex;gap:9px;width:max-content;transform:translateX(0);will-change:transform;padding:4px 0}.reel-card{width:128px;height:130px;flex:0 0 128px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(160deg,#1d2b47,#111a2d);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;position:relative}.reel-card .item-emoji{font-size:35px;margin-bottom:7px}.reel-card b{font-size:12px;line-height:1.25}.reel-card small{font-size:10px;color:var(--muted);margin-top:5px}.reel-card.winner{border:2px solid var(--gold);box-shadow:0 0 24px #ffc85766}
-.pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;background:var(--gold);box-shadow:0 0 12px #ffc857}.pointer:before{content:"";position:absolute;top:0;left:-6px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--gold)}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:850;cursor:pointer;color:#111827;background:linear-gradient(135deg,#ffd978,#f5a928);box-shadow:0 7px 20px #f5a92825}.btn:disabled{opacity:.5;cursor:not-allowed}.muted{color:var(--muted);font-size:13px}.result{margin-top:13px;min-height:44px;color:var(--gold);font-weight:800}
-.loot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.loot-item{display:flex;gap:9px;align-items:center;background:#101a2d;border:1px solid var(--line);border-radius:11px;padding:9px}.loot-item .item-emoji{font-size:25px}.loot-item b{display:block;font-size:12px}.loot-item small{color:var(--muted);font-size:11px}
-.inventory{display:grid;gap:8px}.inv-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#101a2d;border:1px solid var(--line);padding:10px;border-radius:11px}.inv-item b{font-size:12px}.inv-item small{display:block;color:var(--muted)}.sell{background:#263858;color:#dce7ff;border:1px solid #40557c;border-radius:8px;padding:7px 9px;cursor:pointer}
-.tag{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.5px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
-@media(max-width:780px){.layout{grid-template-columns:1fr}.cases{grid-template-columns:repeat(3,1fr)}.panel{padding:14px}}@media(max-width:420px){.reel-card{width:112px;flex-basis:112px}.loot{grid-template-columns:1fr}}
+  :root {
+    --bg: #080c17;
+    --bg-panel: #101729;
+    --bg-card: #162038;
+    --line: #243354;
+    --text: #f1f5ff;
+    --muted: #8a9bc0;
+    --gold: #ffc857;
+    --accent: #5b82ff;
+    --green: #10b981;
+    --red: #ef4444;
+    --r-common: #64748b;
+    --r-rare: #3b82f6;
+    --r-epic: #a855f7;
+    --r-legendary: #f59e0b;
+    --r-contraband: #ef4444;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 50% -15%, #1d2d56 0%, #080c17 55%);
+    color: var(--text);
+    font: 14px/1.45 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 1240px; margin: auto; padding: 20px 16px 60px; }
+
+  /* HEADER & NAV */
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
+    background: rgba(16, 23, 41, 0.8); backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px;
+  }
+  .logo { font-size: 24px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .logo span { color: var(--gold); }
+  .nav-tabs { display: flex; gap: 8px; background: #0a101f; padding: 5px; border-radius: 12px; border: 1px solid var(--line); }
+  .tab-btn {
+    background: transparent; border: 0; color: var(--muted); font-weight: 700;
+    padding: 8px 16px; border-radius: 9px; cursor: pointer; transition: .2s; font-size: 14px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(91, 130, 255, 0.35); }
+
+  .wallet-box { display: flex; align-items: center; gap: 10px; }
+  .wallet {
+    background: #131d33; border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px 15px; font-weight: 800; color: var(--gold); font-size: 15px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .free-btn {
+    background: linear-gradient(135deg, #10b981, #059669); border: 0; color: #fff;
+    font-weight: 800; padding: 9px 13px; border-radius: 12px; cursor: pointer; font-size: 12px;
+    transition: .2s;
+  }
+  .free-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* LIVE DROP TICKER */
+  .live-bar {
+    display: flex; align-items: center; gap: 10px; overflow: hidden;
+    background: #0c1324; border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px 14px; margin-bottom: 20px;
+  }
+  .live-badge {
+    background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4);
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  }
+  .live-feed { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+  .live-feed::-webkit-scrollbar { display: none; }
+  .live-chip {
+    display: flex; align-items: center; gap: 8px; background: #141e36;
+    border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px;
+    white-space: nowrap; font-size: 12px; animation: popIn .3s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.85fr); gap: 20px; }
+  .panel {
+    background: linear-gradient(180deg, #121b30, #0d1424);
+    border: 1px solid var(--line); border-radius: 18px; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+  .section-title {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin: 0 0 14px; font-size: 16px; font-weight: 800;
+  }
+
+  /* CASES GRID */
+  .cases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+  .case {
+    border: 1px solid var(--line); background: #111a2e; color: var(--text);
+    border-radius: 14px; padding: 12px 8px; cursor: pointer; text-align: center;
+    transition: .2s; position: relative; overflow: hidden;
+  }
+  .case:hover { border-color: #4b6cb7; transform: translateY(-3px); }
+  .case.active {
+    border-color: var(--gold); background: linear-gradient(180deg, #1e2c4d, #131d36);
+    box-shadow: 0 8px 24px rgba(255, 200, 87, 0.15);
+  }
+  .case svg { width: 54px; height: 42px; margin-bottom: 4px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+  .case b { display: block; font-size: 13px; }
+  .case small { display: block; color: var(--gold); font-weight: 700; margin-top: 3px; font-size: 12px; }
+
+  /* MULTI-OPEN REELS */
+  .reels-container { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+  .reel-shell {
+    position: relative; overflow: hidden; border: 1px solid #354770;
+    background: #070b14; border-radius: 14px; padding: 10px 0;
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.8);
+  }
+  .reel { display: flex; gap: 10px; width: max-content; will-change: transform; padding: 2px 0; }
+  .reel-card {
+    width: 144px; height: 142px; flex: 0 0 144px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: linear-gradient(170deg, #18233c, #0f1626);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center; padding: 10px 8px; position: relative; overflow: hidden;
+  }
+  .reel-card::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: var(--rarity-color, #64748b);
+  }
+  .reel-card svg { width: 108px; height: 54px; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
+  .reel-card b { font-size: 11.5px; line-height: 1.2; display: block; margin-top: 4px; }
+  .reel-card small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .reel-card.winner {
+    border: 2px solid var(--gold);
+    background: linear-gradient(170deg, #2a2416, #141a2b);
+    box-shadow: 0 0 28px rgba(255, 200, 87, 0.45);
+    transform: scale(1.03); z-index: 1;
+  }
+
+  .pointer {
+    position: absolute; z-index: 3; left: 50%; top: 0; bottom: 0; width: 2px;
+    background: var(--gold); box-shadow: 0 0 12px var(--gold);
+  }
+  .pointer::before {
+    content: ""; position: absolute; top: 0; left: -6px;
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--gold);
+  }
+  .pointer::after {
+    content: ""; position: absolute; bottom: 0; left: -6px;
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid var(--gold);
+  }
+
+  /* CONTROLS */
+  .controls-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap; background: #0c1322; padding: 12px 14px;
+    border-radius: 14px; border: 1px solid var(--line);
+  }
+  .qty-selector { display: flex; gap: 6px; align-items: center; }
+  .qty-btn {
+    background: #162138; border: 1px solid var(--line); color: var(--muted);
+    font-weight: 800; padding: 8px 12px; border-radius: 9px; cursor: pointer; transition: .15s;
+  }
+  .qty-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-open {
+    border: 0; border-radius: 11px; padding: 12px 24px; font-weight: 900; font-size: 14px;
+    cursor: pointer; color: #111827; background: linear-gradient(135deg, #ffe082, #f59e0b);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3); transition: .2s;
+  }
+  .btn-open:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-open:disabled { opacity: 0.45; cursor: not-allowed; }
+  .fast-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+
+  .result-banner {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(255, 200, 87, 0.08); border: 1px solid rgba(255, 200, 87, 0.25);
+    color: var(--gold); font-weight: 700; min-height: 44px; display: flex; align-items: center;
+  }
+
+  /* LOOT PREVIEW */
+  .loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+  .loot-card {
+    background: #10182b; border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    border-bottom: 3px solid var(--rarity-color); position: relative;
+  }
+  .loot-card svg { width: 115px; height: 56px; margin: 4px 0; }
+  .loot-card b { font-size: 12px; }
+  .loot-card small { color: var(--muted); font-size: 11px; }
+  .chance-pill {
+    position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 700;
+    background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px; color: var(--muted);
+  }
+
+  /* UPGRADER TAB */
+  .upgrader-grid {
+    display: grid; grid-template-columns: 1fr 240px 1fr; gap: 16px; align-items: center;
+    margin-bottom: 20px;
+  }
+  .upg-box {
+    background: #0c1322; border: 1px dashed #3b4f7a; border-radius: 16px;
+    padding: 16px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .upg-selected-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: auto 0; }
+  .upg-mini-item {
+    background: #16223b; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px;
+    text-align: center; width: 95px; position: relative; cursor: pointer;
+  }
+  .upg-mini-item svg { width: 70px; height: 36px; }
+  .upg-mini-item b { display: block; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .upg-mini-item span { font-size: 10px; color: var(--gold); font-weight: 700; }
+
+  /* UPGRADER WHEEL */
+  .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .wheel-ring {
+    width: 210px; height: 210px; border-radius: 50%; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: conic-gradient(var(--green) 0deg, #1e293b 0deg);
+    box-shadow: 0 0 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(0,0,0,0.8);
+    border: 4px solid #263554;
+  }
+  .wheel-inner {
+    width: 156px; height: 156px; border-radius: 50%; background: #0e1526;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid var(--line); z-index: 2; text-align: center;
+  }
+  .wheel-inner .pct { font-size: 28px; font-weight: 900; color: var(--text); }
+  .wheel-inner small { font-size: 11px; color: var(--muted); }
+  .wheel-needle-arm {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    transform: rotate(0deg);
+  }
+  .wheel-needle {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid var(--gold);
+    filter: drop-shadow(0 0 6px var(--gold));
+  }
+
+  .target-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
+    max-height: 310px; overflow-y: auto; padding-right: 4px;
+  }
+  .target-card {
+    background: #10182b; border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+    text-align: center; cursor: pointer; transition: .15s; border-bottom: 3px solid var(--rarity-color);
+  }
+  .target-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .target-card.active { border-color: var(--gold); background: #1d2842; box-shadow: 0 0 15px rgba(255,200,87,0.2); }
+  .target-card svg { width: 100px; height: 48px; }
+  .target-card b { display: block; font-size: 11.5px; margin-top: 4px; }
+  .target-card span { font-size: 11px; color: var(--gold); font-weight: 700; }
+
+  /* INVENTORY SIDEBAR */
+  .inv-header-actions { display: flex; gap: 6px; margin-bottom: 12px; }
+  .btn-sell-all {
+    width: 100%; background: #1c2944; border: 1px solid #334770; color: #dbeafe;
+    padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .btn-sell-all:hover:not(:disabled) { background: #263759; }
+  .btn-sell-all:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .inventory { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow-y: auto; padding-right: 4px; }
+  .inv-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    background: #10182b; border: 1px solid var(--line); padding: 8px 10px;
+    border-radius: 12px; border-left: 4px solid var(--rarity-color);
+  }
+  .inv-item.in-upg { border-color: var(--gold); background: #1d253b; }
+  .inv-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .inv-left svg { width: 68px; height: 34px; flex-shrink: 0; }
+  .inv-info { min-width: 0; }
+  .inv-info b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inv-info small { color: var(--muted); font-size: 11px; }
+  .inv-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .btn-sm {
+    border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid;
+  }
+  .btn-sell { background: #1e2d4a; color: #e2e8f0; border-color: #364d7a; }
+  .btn-sell:hover { background: #293d63; }
+  .btn-upg-add { background: rgba(91, 130, 255, 0.15); color: #93c5fd; border-color: rgba(91, 130, 255, 0.4); }
+  .btn-upg-add.added { background: var(--gold); color: #111827; border-color: var(--gold); }
+
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    .cases { grid-template-columns: repeat(3, 1fr); }
+    .upgrader-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .cases { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
 </head>
 <body>
+
 <div class="wrap">
- <header class="top"><div class="logo">CASE<span>LAB</span></div><div class="wallet">● <span id="coins">2 500</span> monet</div></header>
- <h1>Otwórz swoją skrzynkę</h1><p class="sub">Każdy przedmiot jest widoczny na taśmie. Zatrzymanie wskaźnika pokazuje dokładnie wylosowany drop.</p>
- <div class="layout">
-  <main class="panel">
-   <h2 class="section-title">Wybierz skrzynkę <span class="tag">CASE OPENING</span></h2>
-   <div class="cases" id="cases"></div>
-   <h2 class="section-title">Taśma losowania <span class="muted" id="casePrice">Koszt: 250</span></h2>
-   <div class="reel-shell"><div class="pointer"></div><div class="reel" id="reel"></div></div>
-   <div class="controls"><button class="btn" id="openBtn">OTWÓRZ SKRZYNKĘ</button><span class="muted">Wszystkie możliwe dropy widać pod taśmą.</span></div>
-   <div class="result" id="result" aria-live="polite">Wybierz skrzynkę i rozpocznij losowanie.</div>
-   <h2 class="section-title" style="margin-top:22px">Przedmioty w tej skrzynce</h2><div class="loot" id="loot"></div>
-  </main>
-  <aside class="panel">
-   <h2 class="section-title">Twój ekwipunek <span class="tag" id="count">0 PRZEDMIOTÓW</span></h2>
-   <div class="inventory" id="inventory"><div class="empty">Nie masz jeszcze żadnych przedmiotów.</div></div>
-   <p class="muted" style="margin-top:14px">Kliknij „Sprzedaj”, aby odzyskać część monet. To demonstracyjny prototyp, bez prawdziwych płatności.</p>
-  </aside>
- </div>
+  <!-- TOP NAVIGATION -->
+  <header class="top">
+    <div class="logo">CASE<span>LAB</span></div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="cases">📦 Skrzynki</button>
+      <button class="tab-btn" data-tab="upgrader">⚡ Upgrader</button>
+    </nav>
+    <div class="wallet-box">
+      <button class="free-btn" id="dailyBtn">+1 000 monet</button>
+      <div class="wallet">● <span id="coins">5 000</span></div>
+    </div>
+  </header>
+
+  <!-- LIVE DROPS FEED -->
+  <div class="live-bar">
+    <span class="live-badge">● LIVE DROPY</span>
+    <div class="live-feed" id="liveFeed"></div>
+  </div>
+
+  <div class="layout">
+    <!-- MAIN WORKSPACE -->
+    <main class="panel">
+      <!-- TAB 1: CASE OPENING -->
+      <div id="tab-cases">
+        <div class="section-title">
+          <span>Wybierz skrzynkę</span>
+          <span class="muted" id="caseDesc">Klasyczny zestaw na start</span>
+        </div>
+        <div class="cases" id="casesGrid"></div>
+
+        <div class="reels-container" id="reelsContainer"></div>
+
+        <div class="controls-bar">
+          <div class="qty-selector">
+            <span class="muted" style="margin-right:4px">Ilość:</span>
+            <button class="qty-btn active" data-qty="1">1x</button>
+            <button class="qty-btn" data-qty="2">2x</button>
+            <button class="qty-btn" data-qty="3">3x</button>
+            <button class="qty-btn" data-qty="4">4x</button>
+          </div>
+          <label class="fast-toggle">
+            <input type="checkbox" id="fastSpin"> Szybkie otwieranie
+          </label>
+          <button class="btn-open" id="openBtn">OTWÓRZ (250 monet)</button>
+        </div>
+
+        <div class="result-banner" id="resultBanner">Wybierz skrzynkę, ustaw ilość (1x–4x) i zakręć taśmą!</div>
+
+        <div class="section-title" style="margin-top:22px">
+          <span>Zawartość skrzynki</span>
+          <span class="muted">Szanse dropu</span>
+        </div>
+        <div class="loot-grid" id="lootGrid"></div>
+      </div>
+
+      <!-- TAB 2: UPGRADER -->
+      <div id="tab-upgrader" class="hidden">
+        <div class="section-title">
+          <span>Upgrader Skinów</span>
+          <span class="muted">Zaznacz do 4 przedmiotów z ekwipunku i wybierz cel</span>
+        </div>
+
+        <div class="upgrader-grid">
+          <!-- LEFT: SELECTED ITEMS -->
+          <div class="upg-box">
+            <div style="display:flex;justify-content:space-between;font-size:12px">
+              <b>Twoja oferta (<span id="upgCount">0</span>/4)</b>
+              <span style="color:var(--gold);font-weight:800" id="upgOfferVal">0 monet</span>
+            </div>
+            <div class="upg-selected-list" id="upgSelectedList">
+              <span class="muted" style="text-align:center">Kliknij „+ Ulepsz” przy przedmiotach w ekwipunku po prawej</span>
+            </div>
+            <button class="btn-sell-all" id="clearUpgBtn" style="font-size:11px;padding:6px">Wyczyść wybrane</button>
+          </div>
+
+          <!-- CENTER: WHEEL -->
+          <div class="wheel-wrap">
+            <div class="wheel-ring" id="wheelRing">
+              <div class="wheel-needle-arm" id="wheelNeedleArm"><div class="wheel-needle"></div></div>
+              <div class="wheel-inner">
+                <span class="pct" id="upgChance">0.0%</span>
+                <small id="upgMulti">Mnożnik: 0.00x</small>
+              </div>
+            </div>
+            <button class="btn-open" id="upgradeBtn" style="width:100%" disabled>ULEPSZ TERAZ</button>
+          </div>
+
+          <!-- RIGHT: TARGET ITEM -->
+          <div class="upg-box">
+            <div style="display:flex;justify-content:space-between;font-size:12px">
+              <b>Wybrany cel</b>
+              <span style="color:var(--gold);font-weight:800" id="upgTargetVal">0 monet</span>
+            </div>
+            <div id="upgTargetPreview" style="margin:auto;text-align:center">
+              <span class="muted">Wybierz docelowy skin z listy poniżej</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);text-align:center">Maksymalna szansa: 80%</div>
+          </div>
+        </div>
+
+        <div class="result-banner" id="upgResultBanner" style="margin-bottom:18px">Wybierz swoje skiny oraz docelowy przedmiot, aby obliczyć szansę ulepszenia.</div>
+
+        <div class="section-title">
+          <span>Wybierz skin docelowy</span>
+          <span class="muted">Wszystkie dostępne bronie i kosy</span>
+        </div>
+        <div class="target-grid" id="targetGrid"></div>
+      </div>
+    </main>
+
+    <!-- SIDEBAR: INVENTORY -->
+    <aside class="panel">
+      <div class="section-title">
+        <span>Twój ekwipunek</span>
+        <span style="color:var(--gold);font-size:13px" id="invTotalVal">0 monet</span>
+      </div>
+      <div class="inv-header-actions">
+        <button class="btn-sell-all" id="sellAllBtn" disabled>Sprzedaj wszystko (75% wartości)</button>
+      </div>
+      <div class="inventory" id="inventoryList"></div>
+    </aside>
+  </div>
 </div>
+
 <script>
-const cases=[
- {name:"Starter",price:250,emoji:"📦",items:[
-  {name:"Glock-18 | Woda",emoji:"🔫",rarity:"POSPOLITY",value:70,weight:38},
-  {name:"MP9 | Zielony",emoji:"🟢",rarity:"POSPOLITY",value:90,weight:30},
-  {name:"P250 | Wir",emoji:"🌀",rarity:"RZADKI",value:180,weight:18},
-  {name:"AK-47 | Czerwony",emoji:"🔥",rarity:"EPICKI",value:520,weight:10},
-  {name:"★ Nóż | Widmo",emoji:"🔪",rarity:"LEGENDARNY",value:1800,weight:4}]},
- {name:"Premium",price:650,emoji:"💎",items:[
-  {name:"USP-S | Orion",emoji:"🌌",rarity:"POSPOLITY",value:180,weight:35},
-  {name:"M4A1 | Neon",emoji:"⚡",rarity:"RZADKI",value:420,weight:28},
-  {name:"AWP | Mroźny",emoji:"❄️",rarity:"EPICKI",value:950,weight:20},
-  {name:"AK-47 | Żywioł",emoji:"🐉",rarity:"EPICKI",value:1450,weight:12},
-  {name:"★ Rękawice | Królewskie",emoji:"🧤",rarity:"LEGENDARNY",value:4200,weight:5}]},
- {name:"Elite",price:1400,emoji:"👑",items:[
-  {name:"Desert Eagle | Złoto",emoji:"🌟",rarity:"RZADKI",value:700,weight:34},
-  {name:"M4A4 | Cyber",emoji:"🤖",rarity:"RZADKI",value:1100,weight:28},
-  {name:"AWP | Feniks",emoji:"🔥",rarity:"EPICKI",value:2600,weight:22},
-  {name:"★ Nóż | Szafir",emoji:"💠",rarity:"LEGENDARNY",value:6500,weight:12},
-  {name:"★ Nóż | Smoczy",emoji:"🐲",rarity:"LEGENDARNY",value:12000,weight:4}]}
-];
-let selected=0,coins=2500,inventory=[],busy=false;
-const $=id=>document.getElementById(id);
-function fmt(n){return n.toLocaleString("pl-PL")}
-function renderCases(){$("cases").innerHTML=cases.map((c,i)=>`<button class="case ${i===selected?"active":""}" data-i="${i}"><span class="emoji">${c.emoji}</span><b>${c.name}</b><small>${fmt(c.price)} monet</small></button>`).join("");document.querySelectorAll(".case").forEach(b=>b.onclick=()=>{if(busy)return;selected=+b.dataset.i;render()})}
-function card(item,extra=""){return `<div class="reel-card ${extra}"><div class="item-emoji">${item.emoji}</div><b>${item.name}</b><small>${item.rarity} · ${fmt(item.value)} monet</small></div>`}
-function renderLoot(){$("loot").innerHTML=cases[selected].items.map(i=>`<div class="loot-item"><span class="item-emoji">${i.emoji}</span><div><b>${i.name}</b><small>${i.rarity} · wartość ${fmt(i.value)}</small></div></div>`).join("")}
-function renderInventory(){$("count").textContent=inventory.length+" PRZEDMIOTÓW";$("inventory").innerHTML=inventory.length?inventory.map((it,i)=>`<div class="inv-item"><div><b>${it.emoji} ${it.name}</b><small>${it.rarity} · ${fmt(it.value)} monet</small></div><button class="sell" data-i="${i}">Sprzedaj</button></div>`).join(""):'<div class="empty">Nie masz jeszcze żadnych przedmiotów.</div>';document.querySelectorAll(".sell").forEach(b=>b.onclick=()=>{let it=inventory.splice(+b.dataset.i,1)[0];coins+=Math.floor(it.value*.65);renderWallet();renderInventory()})}
-function renderWallet(){$("coins").textContent=fmt(coins)}
-function render(){renderCases();renderLoot();renderInventory();renderWallet();$("casePrice").textContent="Koszt: "+fmt(cases[selected].price);$("openBtn").disabled=busy}
-function choose(items){let total=items.reduce((s,x)=>s+x.weight,0),r=Math.random()*total;for(const x of items){r-=x.weight;if(r<=0)return x}return items[0]}
-function openCase(){
- if(busy)return;let c=cases[selected];if(coins<c.price){$("result").textContent="Za mało monet na tę skrzynkę.";return}
- coins-=c.price;renderWallet();busy=true;$("openBtn").disabled=true;$("result").textContent="Losowanie trwa…";
- const winner=choose(c.items),reel=$("reel"),pool=[];
- // Widoczne karty to realne pozycje taśmy. Ostatnia karta jest wygraną.
- for(let i=0;i<34;i++)pool.push(c.items[Math.floor(Math.random()*c.items.length)]);
- pool[28]=winner;
- reel.style.transition="none";reel.style.transform="translateX(0)";
- reel.innerHTML=pool.map((it,i)=>card(it,i===28?"winner":"")).join("");
- // Wylicz pozycję środka karty nr 28 względem środka okna taśmy.
- const shell=reel.parentElement, cardEl=reel.children[28], gap=9;
- const target=cardEl.offsetLeft+cardEl.offsetWidth/2-shell.clientWidth/2;
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  reel.style.transition="transform 6s cubic-bezier(.08,.72,.08,1)";
-  reel.style.transform=`translateX(${-target}px)`;
- }));
- let done=false;
- const finish=()=>{if(done)return;done=true;busy=false;inventory.unshift({...winner,id:Date.now()+Math.random()});$("result").textContent=`Wypadło: ${winner.name} · ${winner.rarity} · wartość ${fmt(winner.value)} monet`;renderInventory();$("openBtn").disabled=false};
- reel.addEventListener("transitionend",finish,{once:true});
- setTimeout(finish,6500);
+// === WEKTOROWE GRAFIKI BRONI I SKRZYNEK (SVG) ===
+function getWeaponSVG(type, c1, c2, c3 = "#1e293b") {
+  const uid = Math.random().toString(36).slice(2, 7);
+  const grad = `<defs><linearGradient id="g_${uid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient></defs>`;
+
+  const shapes = {
+    pistol: `${grad}
+      <path d="M26 24 L112 24 L116 32 L106 38 L62 38 L52 68 L32 68 L40 38 L24 35 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <rect x="44" y="21" width="58" height="4" rx="1" fill="${c1}"/>
+      <path d="M58 38 L68 38 L65 48 L55 48 Z" fill="none" stroke="#94a3b8" stroke-width="2"/>
+      <rect x="35" y="42" width="12" height="22" rx="2" fill="#0f172a" opacity="0.65"/>`,
+
+    smg: `${grad}
+      <path d="M18 32 L42 28 L114 28 L122 36 L112 43 L85 43 L82 68 L70 68 L73 43 L56 43 L48 66 L34 66 L41 43 L16 42 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <rect x="122" y="31" width="12" height="6" rx="1" fill="#475569"/>
+      <rect x="52" y="23" width="34" height="5" rx="1" fill="${c2}"/>`,
+
+    ak: `${grad}
+      <path d="M8 38 L38 32 L112 32 L116 39 L94 42 L88 68 L74 66 L80 42 L58 42 L50 66 L36 66 L43 42 L8 52 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <path d="M8 38 L36 33 L36 44 L8 52 Z" fill="#78350f"/>
+      <rect x="114" y="34" width="22" height="4" fill="#334155"/>
+      <path d="M62 28 L88 28 L86 32 L62 32 Z" fill="${c1}"/>`,
+
+    m4: `${grad}
+      <path d="M6 34 L34 34 L42 30 L108 30 L112 39 L86 41 L83 66 L71 66 L74 41 L56 41 L49 65 L37 65 L43 41 L6 45 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <rect x="112" y="33" width="24" height="4" fill="#1e293b"/>
+      <rect x="52" y="24" width="38" height="6" rx="1" fill="#0f172a"/>
+      <rect x="88" y="31" width="20" height="8" fill="${c1}" opacity="0.8"/>`,
+
+    awp: `${grad}
+      <path d="M4 36 L34 32 L106 32 L110 40 L76 42 L72 62 L58 62 L62 42 L44 42 L38 62 L24 62 L28 43 L4 47 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <rect x="110" y="34" width="28" height="4" fill="#1e293b"/>
+      <rect x="135" y="32" width="7" height="8" rx="1" fill="#475569"/>
+      <path d="M48 21 L86 21 L90 28 L44 28 Z" fill="#0f172a" stroke="${c1}" stroke-width="1.5"/>
+      <rect x="58" y="28" width="18" height="4" fill="#334155"/>`,
+
+    knife: `${grad}
+      <path d="M18 46 Q32 38 56 40 L60 48 Q34 52 18 52 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+      <path d="M56 38 Q95 32 132 42 Q105 56 58 49 Z" fill="url(#g_${uid})" stroke="#e2e8f0" stroke-width="1"/>
+      <circle cx="26" cy="46" r="3" fill="${c1}"/>`,
+
+    gloves: `${grad}
+      <path d="M24 58 L28 30 Q32 22 38 28 L40 42 L44 22 Q49 16 54 22 L54 40 L59 22 Q64 17 68 23 L67 42 L73 27 Q78 23 81 29 L77 58 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
+      <path d="M86 58 L90 30 Q94 22 100 28 L102 42 L106 22 Q111 16 116 22 L116 40 L121 22 Q126 17 130 23 L129 42 L135 27 Q140 23 143 29 L139 58 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>`
+  };
+
+  return `<svg viewBox="0 0 148 76" xmlns="http://www.w3.org/2000/svg">${shapes[type] || shapes.ak}</svg>`;
 }
-$("openBtn").addEventListener("click",openCase);
-render();
+
+function getCaseSVG(c1, c2) {
+  return `<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
+    <rect x="8" y="14" width="64" height="40" rx="6" fill="${c2}" stroke="${c1}" stroke-width="3"/>
+    <path d="M8 26 L72 26" stroke="${c1}" stroke-width="3"/>
+    <rect x="33" y="21" width="14" height="11" rx="2" fill="${c1}"/>
+    <path d="M18 14 L24 8 L56 8 L62 14" fill="none" stroke="${c1}" stroke-width="3"/>
+  </svg>`;
+}
+
+// === BAZA SKRZYNEK I SKINÓW ===
+const RARITIES = {
+  POSPOLITY: { color: "#64748b", label: "Pospolity" },
+  RZADKI: { color: "#3b82f6", label: "Rzadki" },
+  EPICKI: { color: "#a855f7", label: "Epicki" },
+  LEGENDARNY: { color: "#f59e0b", label: "Legendarny" },
+  KONTRABANDA: { color: "#ef4444", label: "Kontrabanda" }
+};
+
+const CASES = [
+  {
+    name: "Starter", price: 250, desc: "Niski koszt, idealna na rozgrzewkę", c1: "#60a5fa", c2: "#1e293b",
+    items: [
+      { name: "Glock-18 | Woda", type: "pistol", colors: ["#38bdf8", "#0284c7"], rarity: "POSPOLITY", value: 80, weight: 40 },
+      { name: "MP9 | Biohazard", type: "smg", colors: ["#4ade80", "#15803d"], rarity: "POSPOLITY", value: 110, weight: 30 },
+      { name: "USP-S | Cyrex", type: "pistol", colors: ["#f87171", "#1e293b"], rarity: "RZADKI", value: 230, weight: 17 },
+      { name: "AK-47 | Czerwona Linia", type: "ak", colors: ["#ef4444", "#111827"], rarity: "EPICKI", value: 620, weight: 9 },
+      { name: "★ Nóż | Szmaragd", type: "knife", colors: ["#10b981", "#047857"], rarity: "LEGENDARNY", value: 2200, weight: 4 }
+    ]
+  },
+  {
+    name: "Cyber Neon", price: 600, desc: "Futurystyczne malowania i wysoki zwrot", c1: "#c084fc", c2: "#2e1065",
+    items: [
+      { name: "P250 | Asiimov", type: "pistol", colors: ["#fb923c", "#f8fafc"], rarity: "POSPOLITY", value: 210, weight: 36 },
+      { name: "MP9 | Neon Rider", type: "smg", colors: ["#e879f9", "#3b82f6"], rarity: "RZADKI", value: 480, weight: 28 },
+      { name: "M4A1-S | Hyper Beast", type: "m4", colors: ["#ec4899", "#06b6d4"], rarity: "EPICKI", value: 1150, weight: 20 },
+      { name: "AWP | Neo-Noir", type: "awp", colors: ["#d946ef", "#1e1b4b"], rarity: "EPICKI", value: 1850, weight: 11 },
+      { name: "★ Rękawice | Pandora", type: "gloves", colors: ["#a855f7", "#3b0764"], rarity: "LEGENDARNY", value: 4900, weight: 5 }
+    ]
+  },
+  {
+    name: "Inferno", price: 1200, desc: "Ogniste skiny i rzadkie kosy", c1: "#f97316", c2: "#431407",
+    items: [
+      { name: "Desert Eagle | Płomień", type: "pistol", colors: ["#facc15", "#dc2626"], rarity: "RZADKI", value: 550, weight: 35 },
+      { name: "AK-47 | Cesarzowa", type: "ak", colors: ["#f59e0b", "#1d4ed8"], rarity: "RZADKI", value: 980, weight: 28 },
+      { name: "M4A4 | Ryk (Howl)", type: "m4", colors: ["#ef4444", "#7f1d1d"], rarity: "EPICKI", value: 2400, weight: 21 },
+      { name: "★ Nóż | Rubin", type: "knife", colors: ["#f43f5e", "#881337"], rarity: "LEGENDARNY", value: 5600, weight: 11 },
+      { name: "★ Nóż | Tygrysi Kieł", type: "knife", colors: ["#fbbf24", "#b45309"], rarity: "KONTRABANDA", value: 8900, weight: 5 }
+    ]
+  },
+  {
+    name: "Arctic Elite", price: 2500, desc: "Skrzynia wysokiego ryzyka dla graczy VIP", c1: "#38bdf8", c2: "#0c4a6e",
+    items: [
+      { name: "M4A1-S | Błękitny Fosfor", type: "m4", colors: ["#38bdf8", "#1d4ed8"], rarity: "RZADKI", value: 1200, weight: 36 },
+      { name: "AK-47 | Wulkan", type: "ak", colors: ["#0ea5e9", "#f8fafc"], rarity: "EPICKI", value: 2300, weight: 29 },
+      { name: "AWP | Meduza", type: "awp", colors: ["#2dd4bf", "#0f766e"], rarity: "EPICKI", value: 4800, weight: 20 },
+      { name: "★ Nóż | Szafir", type: "knife", colors: ["#3b82f6", "#1e3a8a"], rarity: "LEGENDARNY", value: 10500, weight: 10 },
+      { name: "★ Rękawice | Vice", type: "gloves", colors: ["#f472b6", "#22d3ee"], rarity: "KONTRABANDA", value: 16500, weight: 5 }
+    ]
+  },
+  {
+    name: "Dragon Lore", price: 5000, desc: "Najdroższe legendy w całej grze", c1: "#fbbf24", c2: "#451a03",
+    items: [
+      { name: "AK-47 | Złota Arabeska", type: "ak", colors: ["#fde047", "#ca8a04"], rarity: "EPICKI", value: 2600, weight: 38 },
+      { name: "AWP | Gungnir", type: "awp", colors: ["#60a5fa", "#e0f2fe"], rarity: "EPICKI", value: 5400, weight: 28 },
+      { name: "★ Nóż | Lore Złoty", type: "knife", colors: ["#facc15", "#854d0e"], rarity: "LEGENDARNY", value: 11200, weight: 19 },
+      { name: "AWP | Dragon Lore", type: "awp", colors: ["#eab308", "#15803d"], rarity: "KONTRABANDA", value: 24000, weight: 10 },
+      { name: "★ Nóż | Blue Gem", type: "knife", colors: ["#38bdf8", "#2563eb"], rarity: "KONTRABANDA", value: 45000, weight: 5 }
+    ]
+  }
+];
+
+// Unikalna lista wszystkich skinów do Upgradera (posortowana rosnąco po cenie)
+const ALL_SKINS = Array.from(
+  new Map(CASES.flatMap(c => c.items).map(item => [item.name, item])).values()
+).sort((a, b) => a.value - b.value);
+
+// === STAN APLIKACJI ===
+let state = {
+  coins: 5000,
+  selectedCase: 0,
+  openQty: 1,
+  busy: false,
+  inventory: [],
+  upgSelectedIds: [],
+  upgTargetName: null
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.floor(n).toLocaleString("pl-PL");
+
+// === RENDEROWANIE ===
+function renderWallet() {
+  $("coins").textContent = fmt(state.coins);
+  const totalCost = CASES[state.selectedCase].price * state.openQty;
+  $("openBtn").textContent = `OTWÓRZ ${state.openQty}x (${fmt(totalCost)} monet)`;
+  $("openBtn").disabled = state.busy || state.coins < totalCost;
+}
+
+function renderCases() {
+  const c = CASES[state.selectedCase];
+  $("caseDesc").textContent = c.desc;
+  $("casesGrid").innerHTML = CASES.map((item, idx) => `
+    <button class="case ${idx === state.selectedCase ? "active" : ""}" data-idx="${idx}">
+      ${getCaseSVG(item.c1, item.c2)}
+      <b>${item.name}</b>
+      <small>${fmt(item.price)} monet</small>
+    </button>
+  `).join("");
+
+  document.querySelectorAll(".case").forEach(btn => {
+    btn.onclick = () => {
+      if (state.busy) return;
+      state.selectedCase = +btn.dataset.idx;
+      renderAll();
+      buildIdleReels();
+    };
+  });
+}
+
+function renderLootPreview() {
+  const items = CASES[state.selectedCase].items;
+  const totalWeight = items.reduce((s, x) => s + x.weight, 0);
+  $("lootGrid").innerHTML = items.map(it => {
+    const pct = ((it.weight / totalWeight) * 100).toFixed(1);
+    const rColor = RARITIES[it.rarity].color;
+    return `
+      <div class="loot-card" style="--rarity-color:${rColor}">
+        <span class="chance-pill">${pct}%</span>
+        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
+        <b>${it.name}</b>
+        <small style="color:${rColor}">${RARITIES[it.rarity].label} · ${fmt(it.value)}</small>
+      </div>
+    `;
+  }).join("");
+}
+
+function buildIdleReels() {
+  const container = $("reelsContainer");
+  const c = CASES[state.selectedCase];
+  let html = "";
+  for (let r = 0; r < state.openQty; r++) {
+    let cards = "";
+    for (let i = 0; i < 12; i++) {
+      const it = c.items[i % c.items.length];
+      cards += makeReelCard(it);
+    }
+    html += `<div class="reel-shell"><div class="pointer"></div><div class="reel" id="reel_${r}">${cards}</div></div>`;
+  }
+  container.innerHTML = html;
+}
+
+function makeReelCard(it, isWinner = false) {
+  const rColor = RARITIES[it.rarity].color;
+  return `
+    <div class="reel-card ${isWinner ? "winner" : ""}" style="--rarity-color:${rColor}">
+      ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
+      <div>
+        <b>${it.name}</b>
+        <small>${fmt(it.value)} monet</small>
+      </div>
+    </div>
+  `;
+}
+
+function renderInventory() {
+  const totalVal = state.inventory.reduce((s, x) => s + x.value, 0);
+  $("invTotalVal").textContent = `${fmt(totalVal)} monet`;
+  $("sellAllBtn").disabled = state.busy || state.inventory.length === 0;
+
+  if (!state.inventory.length) {
+    $("inventoryList").innerHTML = `<div class="muted" style="text-align:center;padding:24px 0">Twój ekwipunek jest pusty.<br>Otwórz skrzynkę, aby zdobyć skiny!</div>`;
+    return;
+  }
+
+  $("inventoryList").innerHTML = state.inventory.map(it => {
+    const rColor = RARITIES[it.rarity].color;
+    const inUpg = state.upgSelectedIds.includes(it.uid);
+    return `
+      <div class="inv-item ${inUpg ? "in-upg" : ""}" style="--rarity-color:${rColor}">
+        <div class="inv-left">
+          ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
+          <div class="inv-info">
+            <b title="${it.name}">${it.name}</b>
+            <small style="color:${rColor}">${RARITIES[it.rarity].label} · <span style="color:var(--gold)">${fmt(it.value)}</span></small>
+          </div>
+        </div>
+        <div class="inv-actions">
+          <button class="btn-sm btn-upg-add ${inUpg ? "added" : ""}" data-uid="${it.uid}">
+            ${inUpg ? "✓ Wybrano" : "+ Ulepsz"}
+          </button>
+          <button class="btn-sm btn-sell" data-uid="${it.uid}">Sprzedaj</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".btn-sell").forEach(btn => {
+    btn.onclick = () => {
+      if (state.busy) return;
+      const uid = btn.dataset.uid;
+      const idx = state.inventory.findIndex(x => x.uid === uid);
+      if (idx === -1) return;
+      const [sold] = state.inventory.splice(idx, 1);
+      state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== uid);
+      state.coins += Math.floor(sold.value * 0.75);
+      renderAll();
+    };
+  });
+
+  document.querySelectorAll(".btn-upg-add").forEach(btn => {
+    btn.onclick = () => {
+      if (state.busy) return;
+      const uid = btn.dataset.uid;
+      if (state.upgSelectedIds.includes(uid)) {
+        state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== uid);
+      } else {
+        if (state.upgSelectedIds.length >= 4) return;
+        state.upgSelectedIds.push(uid);
+        // Automatycznie przełącz na zakładkę Upgradera, jeśli użytkownik dodaje skin
+        switchTab("upgrader");
+      }
+      renderUpgrader();
+      renderInventory();
+    };
+  });
+}
+
+// === LOSOWANIE SKRZYNEK (1x - 4x) ===
+function pickWeighted(items) {
+  const total = items.reduce((s, x) => s + x.weight, 0);
+  let r = Math.random() * total;
+  for (const it of items) {
+    r -= it.weight;
+    if (r <= 0) return it;
+  }
+  return items[0];
+}
+
+function openCases() {
+  if (state.busy) return;
+  const c = CASES[state.selectedCase];
+  const qty = state.openQty;
+  const cost = c.price * qty;
+
+  if (state.coins < cost) return;
+  state.coins -= cost;
+  state.busy = true;
+  renderWallet();
+  $("resultBanner").textContent = `Otwieranie ${qty}x ${c.name}...`;
+
+  const duration = $("fastSpin").checked ? 1600 : 4800;
+  const winners = [];
+  const winIndex = 26;
+
+  for (let r = 0; r < qty; r++) {
+    const winner = pickWeighted(c.items);
+    winners.push(winner);
+    const pool = [];
+    for (let i = 0; i < 32; i++) {
+      pool.push(c.items[Math.floor(Math.random() * c.items.length)]);
+    }
+    pool[winIndex] = winner;
+
+    const reel = $(`reel_${r}`);
+    reel.style.transition = "none";
+    reel.style.transform = "translateX(0px)";
+    reel.innerHTML = pool.map((it, idx) => makeReelCard(it, false)).join("");
+
+    const shell = reel.parentElement;
+    const cardEl = reel.children[winIndex];
+    const jitter = (Math.random() - 0.5) * 44; // lekkie przesunięcie wewnątrz wygranej karty dla realizmu
+    const targetX = cardEl.offsetLeft + cardEl.offsetWidth / 2 - shell.clientWidth / 2 + jitter;
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      reel.style.transition = `transform ${duration}ms cubic-bezier(0.08, 0.82, 0.12, 1)`;
+      reel.style.transform = `translateX(${-targetX}px)`;
+    }));
+  }
+
+  setTimeout(() => {
+    let totalWonValue = 0;
+    winners.forEach((w, r) => {
+      totalWonValue += w.value;
+      const reel = $(`reel_${r}`);
+      if (reel && reel.children[winIndex]) {
+        reel.children[winIndex].classList.add("winner");
+      }
+      state.inventory.unshift({ ...w, uid: Date.now() + "_" + Math.random().toString(36).slice(2) });
+      pushLiveDrop("Ty", w);
+    });
+
+    state.busy = false;
+    const names = winners.map(w => w.name).join(" • ");
+    $("resultBanner").innerHTML = `Wylosowano: <span style="color:#fff;margin:0 6px">${names}</span> (Łączna wartość: ${fmt(totalWonValue)} monet)`;
+    renderAll();
+  }, duration + 150);
+}
+
+// === LOGIKA UPGRADERA ===
+function renderUpgrader() {
+  const selectedItems = state.inventory.filter(x => state.upgSelectedIds.includes(x.uid));
+  const offerVal = selectedItems.reduce((s, x) => s + x.value, 0);
+
+  $("upgCount").textContent = selectedItems.length;
+  $("upgOfferVal").textContent = `${fmt(offerVal)} monet`;
+
+  if (!selectedItems.length) {
+    $("upgSelectedList").innerHTML = `<span class="muted" style="text-align:center">Kliknij „+ Ulepsz” przy przedmiotach w ekwipunku po prawej</span>`;
+  } else {
+    $("upgSelectedList").innerHTML = selectedItems.map(it => `
+      <div class="upg-mini-item" data-uid="${it.uid}" title="Kliknij, aby usunąć">
+        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
+        <b>${it.name}</b>
+        <span>${fmt(it.value)}</span>
+      </div>
+    `).join("");
+
+    document.querySelectorAll(".upg-mini-item").forEach(el => {
+      el.onclick = () => {
+        if (state.busy) return;
+        state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== el.dataset.uid);
+        renderUpgrader();
+        renderInventory();
+      };
+    });
+  }
+
+  // Lista celów
+  $("targetGrid").innerHTML = ALL_SKINS.map(it => {
+    const rColor = RARITIES[it.rarity].color;
+    const isActive = state.upgTargetName === it.name;
+    return `
+      <div class="target-card ${isActive ? "active" : ""}" data-name="${it.name}" style="--rarity-color:${rColor}">
+        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
+        <b>${it.name}</b>
+        <span>${fmt(it.value)} monet</span>
+      </div>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".target-card").forEach(card => {
+    card.onclick = () => {
+      if (state.busy) return;
+      state.upgTargetName = card.dataset.name;
+      renderUpgrader();
+    };
+  });
+
+  // Podgląd celu i obliczenie szansy
+  const targetObj = ALL_SKINS.find(x => x.name === state.upgTargetName);
+  if (!targetObj) {
+    $("upgTargetVal").textContent = "0 monet";
+    $("upgTargetPreview").innerHTML = `<span class="muted">Wybierz docelowy skin z listy poniżej</span>`;
+  } else {
+    $("upgTargetVal").textContent = `${fmt(targetObj.value)} monet`;
+    $("upgTargetPreview").innerHTML = `
+      ${getWeaponSVG(targetObj.type, targetObj.colors[0], targetObj.colors[1])}
+      <div style="font-weight:800;font-size:13px;margin-top:4px">${targetObj.name}</div>
+      <small style="color:${RARITIES[targetObj.rarity].color}">${RARITIES[targetObj.rarity].label}</small>
+    `;
+  }
+
+  let chance = 0;
+  let multi = 0;
+  if (offerVal > 0 && targetObj && targetObj.value > offerVal) {
+    multi = targetObj.value / offerVal;
+    chance = Math.min(80, Math.max(1, (offerVal / targetObj.value) * 92));
+  }
+
+  $("upgChance").textContent = `${chance.toFixed(1)}%`;
+  $("upgMulti").textContent = multi > 0 ? `Mnożnik: ${multi.toFixed(2)}x` : "Wybierz droższy cel";
+
+  const deg = (chance / 100) * 360;
+  $("wheelRing").style.background = `conic-gradient(var(--green) 0deg ${deg}deg, #1e293b ${deg}deg 360deg)`;
+  $("upgradeBtn").disabled = state.busy || chance <= 0;
+}
+
+function runUpgrade() {
+  if (state.busy) return;
+  const selectedItems = state.inventory.filter(x => state.upgSelectedIds.includes(x.uid));
+  const offerVal = selectedItems.reduce((s, x) => s + x.value, 0);
+  const targetObj = ALL_SKINS.find(x => x.name === state.upgTargetName);
+  if (!offerVal || !targetObj || targetObj.value <= offerVal) return;
+
+  const chance = Math.min(80, Math.max(1, (offerVal / targetObj.value) * 92));
+  const winAngleLimit = (chance / 100) * 360;
+
+  // Losujemy kąt zatrzymania wskazówki (0 - 360 stopni)
+  const stopAngle = Math.random() * 360;
+  const isWin = stopAngle <= winAngleLimit;
+  const totalSpin = 360 * 5 + stopAngle;
+
+  state.busy = true;
+  $("upgradeBtn").disabled = true;
+  $("upgResultBanner").textContent = "Trwa ulepszanie...";
+
+  const arm = $("wheelNeedleArm");
+  arm.style.transition = "none";
+  arm.style.transform = "rotate(0deg)";
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    arm.style.transition = "transform 3.8s cubic-bezier(0.1, 0.85, 0.15, 1)";
+    arm.style.transform = `rotate(${totalSpin}deg)`;
+  }));
+
+  setTimeout(() => {
+    // Usuwamy zużyte skiny z ekwipunku
+    state.inventory = state.inventory.filter(x => !state.upgSelectedIds.includes(x.uid));
+    state.upgSelectedIds = [];
+    state.busy = false;
+
+    if (isWin) {
+      state.inventory.unshift({ ...targetObj, uid: Date.now() + "_" + Math.random().toString(36).slice(2) });
+      $("upgResultBanner").innerHTML = `<span style="color:var(--green)">✓ SUKCES!</span>&nbsp;Ulepszono do <b style="color:#fff;margin-left:4px">${targetObj.name}</b>!`;
+      pushLiveDrop("Ty (Upgrade)", targetObj);
+    } else {
+      $("upgResultBanner").innerHTML = `<span style="color:var(--red)">✕ PORAŻKA!</span>&nbsp;Wskazówka zatrzymała się poza zielonym polem.`;
+    }
+
+    renderAll();
+  }, 3950);
+}
+
+// === LIVE FEED SYMULACJA ===
+const FAKE_USERS = ["Kacper_CS", "MatiPL", "Sniper99", "Viper", "Niko", "ZywOo_Fan", "Oskar", "Majkel"];
+function pushLiveDrop(user, item) {
+  const feed = $("liveFeed");
+  const rColor = RARITIES[item.rarity].color;
+  const chip = document.createElement("div");
+  chip.className = "live-chip";
+  chip.style.borderBottom = `2px solid ${rColor}`;
+  chip.innerHTML = `<span style="color:var(--muted)">${user}:</span> <b style="color:${rColor}">${item.name}</b>`;
+  feed.prepend(chip);
+  if (feed.children.length > 8) feed.lastElementChild.remove();
+}
+
+// === PRZEŁĄCZANIE ZAKŁADEK I EVENTY ===
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  $("tab-cases").classList.toggle("hidden", tabName !== "cases");
+  $("tab-upgrader").classList.toggle("hidden", tabName !== "upgrader");
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    if (state.busy) return;
+    switchTab(btn.dataset.tab);
+  };
+});
+
+document.querySelectorAll(".qty-btn").forEach(btn => {
+  btn.onclick = () => {
+    if (state.busy) return;
+    state.openQty = +btn.dataset.qty;
+    document.querySelectorAll(".qty-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderWallet();
+    buildIdleReels();
+  };
+});
+
+$("openBtn").onclick = openCases;
+$("upgradeBtn").onclick = runUpgrade;
+
+$("clearUpgBtn").onclick = () => {
+  if (state.busy) return;
+  state.upgSelectedIds = [];
+  renderUpgrader();
+  renderInventory();
+};
+
+$("sellAllBtn").onclick = () => {
+  if (state.busy || !state.inventory.length) return;
+  const sum = state.inventory.reduce((s, x) => s + Math.floor(x.value * 0.75), 0);
+  state.coins += sum;
+  state.inventory = [];
+  state.upgSelectedIds = [];
+  renderAll();
+};
+
+$("dailyBtn").onclick = () => {
+  state.coins += 1000;
+  renderWallet();
+};
+
+function renderAll() {
+  renderWallet();
+  renderCases();
+  renderLootPreview();
+  renderInventory();
+  renderUpgrader();
+}
+
+// Start aplikacji
+for (let i = 0; i < 5; i++) {
+  const randItem = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
+  pushLiveDrop(FAKE_USERS[i], randItem);
+}
+setInterval(() => {
+  const randUser = FAKE_USERS[Math.floor(Math.random() * FAKE_USERS.length)];
+  const randItem = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
+  pushLiveDrop(randUser, randItem);
+}, 5500);
+
+renderAll();
+buildIdleReels();
 </script>
 </body>
 </html>
