@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Opening</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--panel2:#1b2742;--text:#eef3ff;--muted:#91a0bd;--line:#2b3a5b;--gold:#ffc857;--accent:#6c8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#263a68 0,#0b1020 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font-size:23px;font-weight:900;letter-spacing:.5px}.logo span{color:var(--gold)}.wallet{background:#17233c;border:1px solid var(--line);border-radius:14px;padding:10px 15px;font-weight:800;color:var(--gold)}
+h1{font-size:clamp(25px,4vw,38px);margin:10px 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:18px}.panel{background:linear-gradient(180deg,#17223b,#111a2d);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 40px #0003}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;font-size:17px}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.case{border:1px solid var(--line);background:#101a2d;color:var(--text);border-radius:13px;padding:12px 8px;cursor:pointer;text-align:center;transition:.18s}.case:hover,.case.active{border-color:var(--accent);background:#1b2b4d;transform:translateY(-2px)}.case .emoji{font-size:28px;display:block;margin-bottom:5px}.case small{display:block;color:var(--muted);margin-top:3px}
+.reel-shell{position:relative;overflow:hidden;border:1px solid #3b4e76;background:#0a1222;border-radius:15px;padding:13px 0;margin:12px 0 10px}
+.reel{display:flex;gap:9px;width:max-content;transform:translateX(0);will-change:transform;padding:4px 0}.reel-card{width:128px;height:130px;flex:0 0 128px;border:1px solid var(--line);border-radius:11px;background:linear-gradient(160deg,#1d2b47,#111a2d);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;position:relative}.reel-card .item-emoji{font-size:35px;margin-bottom:7px}.reel-card b{font-size:12px;line-height:1.25}.reel-card small{font-size:10px;color:var(--muted);margin-top:5px}.reel-card.winner{border:2px solid var(--gold);box-shadow:0 0 24px #ffc85766}
+.pointer{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;background:var(--gold);box-shadow:0 0 12px #ffc857}.pointer:before{content:"";position:absolute;top:0;left:-6px;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--gold)}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:12px 18px;font-weight:850;cursor:pointer;color:#111827;background:linear-gradient(135deg,#ffd978,#f5a928);box-shadow:0 7px 20px #f5a92825}.btn:disabled{opacity:.5;cursor:not-allowed}.muted{color:var(--muted);font-size:13px}.result{margin-top:13px;min-height:44px;color:var(--gold);font-weight:800}
+.loot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.loot-item{display:flex;gap:9px;align-items:center;background:#101a2d;border:1px solid var(--line);border-radius:11px;padding:9px}.loot-item .item-emoji{font-size:25px}.loot-item b{display:block;font-size:12px}.loot-item small{color:var(--muted);font-size:11px}
+.inventory{display:grid;gap:8px}.inv-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#101a2d;border:1px solid var(--line);padding:10px;border-radius:11px}.inv-item b{font-size:12px}.inv-item small{display:block;color:var(--muted)}.sell{background:#263858;color:#dce7ff;border:1px solid #40557c;border-radius:8px;padding:7px 9px;cursor:pointer}
+.tag{color:var(--gold);font-size:11px;font-weight:900;letter-spacing:.5px}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.cases{grid-template-columns:repeat(3,1fr)}.panel{padding:14px}}@media(max-width:420px){.reel-card{width:112px;flex-basis:112px}.loot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="logo">CASE<span>LAB</span></div><div class="wallet">● <span id="coins">2 500</span> monet</div></header>
+ <h1>Otwórz swoją skrzynkę</h1><p class="sub">Każdy przedmiot jest widoczny na taśmie. Zatrzymanie wskaźnika pokazuje dokładnie wylosowany drop.</p>
+ <div class="layout">
+  <main class="panel">
+   <h2 class="section-title">Wybierz skrzynkę <span class="tag">CASE OPENING</span></h2>
+   <div class="cases" id="cases"></div>
+   <h2 class="section-title">Taśma losowania <span class="muted" id="casePrice">Koszt: 250</span></h2>
+   <div class="reel-shell"><div class="pointer"></div><div class="reel" id="reel"></div></div>
+   <div class="controls"><button class="btn" id="openBtn">OTWÓRZ SKRZYNKĘ</button><span class="muted">Wszystkie możliwe dropy widać pod taśmą.</span></div>
+   <div class="result" id="result" aria-live="polite">Wybierz skrzynkę i rozpocznij losowanie.</div>
+   <h2 class="section-title" style="margin-top:22px">Przedmioty w tej skrzynce</h2><div class="loot" id="loot"></div>
+  </main>
+  <aside class="panel">
+   <h2 class="section-title">Twój ekwipunek <span class="tag" id="count">0 PRZEDMIOTÓW</span></h2>
+   <div class="inventory" id="inventory"><div class="empty">Nie masz jeszcze żadnych przedmiotów.</div></div>
+   <p class="muted" style="margin-top:14px">Kliknij „Sprzedaj”, aby odzyskać część monet. To demonstracyjny prototyp, bez prawdziwych płatności.</p>
+  </aside>
+ </div>
+</div>
+<script>
+const cases=[
+ {name:"Starter",price:250,emoji:"📦",items:[
+  {name:"Glock-18 | Woda",emoji:"🔫",rarity:"POSPOLITY",value:70,weight:38},
+  {name:"MP9 | Zielony",emoji:"🟢",rarity:"POSPOLITY",value:90,weight:30},
+  {name:"P250 | Wir",emoji:"🌀",rarity:"RZADKI",value:180,weight:18},
+  {name:"AK-47 | Czerwony",emoji:"🔥",rarity:"EPICKI",value:520,weight:10},
+  {name:"★ Nóż | Widmo",emoji:"🔪",rarity:"LEGENDARNY",value:1800,weight:4}]},
+ {name:"Premium",price:650,emoji:"💎",items:[
+  {name:"USP-S | Orion",emoji:"🌌",rarity:"POSPOLITY",value:180,weight:35},
+  {name:"M4A1 | Neon",emoji:"⚡",rarity:"RZADKI",value:420,weight:28},
+  {name:"AWP | Mroźny",emoji:"❄️",rarity:"EPICKI",value:950,weight:20},
+  {name:"AK-47 | Żywioł",emoji:"🐉",rarity:"EPICKI",value:1450,weight:12},
+  {name:"★ Rękawice | Królewskie",emoji:"🧤",rarity:"LEGENDARNY",value:4200,weight:5}]},
+ {name:"Elite",price:1400,emoji:"👑",items:[
+  {name:"Desert Eagle | Złoto",emoji:"🌟",rarity:"RZADKI",value:700,weight:34},
+  {name:"M4A4 | Cyber",emoji:"🤖",rarity:"RZADKI",value:1100,weight:28},
+  {name:"AWP | Feniks",emoji:"🔥",rarity:"EPICKI",value:2600,weight:22},
+  {name:"★ Nóż | Szafir",emoji:"💠",rarity:"LEGENDARNY",value:6500,weight:12},
+  {name:"★ Nóż | Smoczy",emoji:"🐲",rarity:"LEGENDARNY",value:12000,weight:4}]}
+];
+let selected=0,coins=2500,inventory=[],busy=false;
+const $=id=>document.getElementById(id);
+function fmt(n){return n.toLocaleString("pl-PL")}
+function renderCases(){$("cases").innerHTML=cases.map((c,i)=>`<button class="case ${i===selected?"active":""}" data-i="${i}"><span class="emoji">${c.emoji}</span><b>${c.name}</b><small>${fmt(c.price)} monet</small></button>`).join("");document.querySelectorAll(".case").forEach(b=>b.onclick=()=>{if(busy)return;selected=+b.dataset.i;render()})}
+function card(item,extra=""){return `<div class="reel-card ${extra}"><div class="item-emoji">${item.emoji}</div><b>${item.name}</b><small>${item.rarity} · ${fmt(item.value)} monet</small></div>`}
+function renderLoot(){$("loot").innerHTML=cases[selected].items.map(i=>`<div class="loot-item"><span class="item-emoji">${i.emoji}</span><div><b>${i.name}</b><small>${i.rarity} · wartość ${fmt(i.value)}</small></div></div>`).join("")}
+function renderInventory(){$("count").textContent=inventory.length+" PRZEDMIOTÓW";$("inventory").innerHTML=inventory.length?inventory.map((it,i)=>`<div class="inv-item"><div><b>${it.emoji} ${it.name}</b><small>${it.rarity} · ${fmt(it.value)} monet</small></div><button class="sell" data-i="${i}">Sprzedaj</button></div>`).join(""):'<div class="empty">Nie masz jeszcze żadnych przedmiotów.</div>';document.querySelectorAll(".sell").forEach(b=>b.onclick=()=>{let it=inventory.splice(+b.dataset.i,1)[0];coins+=Math.floor(it.value*.65);renderWallet();renderInventory()})}
+function renderWallet(){$("coins").textContent=fmt(coins)}
+function render(){renderCases();renderLoot();renderInventory();renderWallet();$("casePrice").textContent="Koszt: "+fmt(cases[selected].price);$("openBtn").disabled=busy}
+function choose(items){let total=items.reduce((s,x)=>s+x.weight,0),r=Math.random()*total;for(const x of items){r-=x.weight;if(r<=0)return x}return items[0]}
+function openCase(){
+ if(busy)return;let c=cases[selected];if(coins<c.price){$("result").textContent="Za mało monet na tę skrzynkę.";return}
+ coins-=c.price;renderWallet();busy=true;$("openBtn").disabled=true;$("result").textContent="Losowanie trwa…";
+ const winner=choose(c.items),reel=$("reel"),pool=[];
+ // Widoczne karty to realne pozycje taśmy. Ostatnia karta jest wygraną.
+ for(let i=0;i<34;i++)pool.push(c.items[Math.floor(Math.random()*c.items.length)]);
+ pool[28]=winner;
+ reel.style.transition="none";reel.style.transform="translateX(0)";
+ reel.innerHTML=pool.map((it,i)=>card(it,i===28?"winner":"")).join("");
+ // Wylicz pozycję środka karty nr 28 względem środka okna taśmy.
+ const shell=reel.parentElement, cardEl=reel.children[28], gap=9;
+ const target=cardEl.offsetLeft+cardEl.offsetWidth/2-shell.clientWidth/2;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  reel.style.transition="transform 6s cubic-bezier(.08,.72,.08,1)";
+  reel.style.transform=`translateX(${-target}px)`;
+ }));
+ let done=false;
+ const finish=()=>{if(done)return;done=true;busy=false;inventory.unshift({...winner,id:Date.now()+Math.random()});$("result").textContent=`Wypadło: ${winner.name} · ${winner.rarity} · wartość ${fmt(winner.value)} monet`;renderInventory();$("openBtn").disabled=false};
+ reel.addEventListener("transitionend",finish,{once:true});
+ setTimeout(finish,6500);
+}
+$("openBtn").addEventListener("click",openCase);
+render();
+</script>
+</body>
+</html>
