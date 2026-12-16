@@ -1,19 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CASELAB — Case Opening & Upgrader</title>
+<title>CASELAB — Case Opening, Upgrader, Ruletka & Sloty</title>
 <style>
   :root {
-    --bg: #080c17;
-    --bg-panel: #101729;
-    --bg-card: #162038;
-    --line: #243354;
-    --text: #f1f5ff;
-    --muted: #8a9bc0;
+    --bg: #060913;
+    --bg-panel: #0e1526;
+    --bg-card: #151f36;
+    --bg-elevated: #1b2845;
+    --line: #233354;
+    --line-bright: #3b5387;
+    --text: #f3f6ff;
+    --muted: #8a9cc2;
     --gold: #ffc857;
+    --gold-glow: rgba(255, 200, 87, 0.45);
     --accent: #5b82ff;
+    --accent-glow: rgba(91, 130, 255, 0.45);
+    --cyan: #22d3ee;
     --green: #10b981;
     --red: #ef4444;
     --r-common: #64748b;
@@ -27,1496 +33,418 @@
   body {
     margin: 0;
     background:
-      radial-gradient(ellipse at 12% 0%, rgba(42, 75, 145, .28), transparent 34rem),
-      radial-gradient(ellipse at 90% 25%, rgba(123, 58, 181, .12), transparent 30rem),
-      #080c17;
+      radial-gradient(ellipse at 15% -5%, rgba(56, 97, 194, 0.32), transparent 38rem),
+      radial-gradient(ellipse at 88% 15%, rgba(168, 85, 247, 0.16), transparent 34rem),
+      radial-gradient(ellipse at 50% 100%, rgba(16, 185, 129, 0.08), transparent 40rem),
+      var(--bg);
     color: var(--text);
     font: 14px/1.45 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  .wrap { max-width: 1400px; margin: auto; padding: 22px 20px 60px; }
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #090e1c; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb { background: #263759; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b5387; }
 
-  /* HEADER & NAV */
-  .top {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
-    background: rgba(16, 23, 41, 0.82); backdrop-filter: blur(16px);
-    border: 1px solid rgba(95, 125, 190, .28); border-radius: 18px; padding: 13px 20px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, .24);
+  .wrap { max-width: 1460px; margin: auto; padding: 16px 18px 60px; }
+
+  /* =========================================================
+     1. CYBER-LUXURY HUD (TOP BAR)
+     ========================================================= */
+  .hud-header {
+    position: sticky;
+    top: 12px;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 10px 18px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(16, 24, 44, 0.88), rgba(10, 15, 29, 0.92));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(114, 148, 224, 0.28);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
-  .logo { font-size: 24px; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
-  .logo span { color: var(--gold); }
-  .nav-tabs { display: flex; gap: 8px; background: #0a101f; padding: 5px; border-radius: 12px; border: 1px solid var(--line); }
+  .hud-header::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--gold), var(--accent), transparent);
+    opacity: 0.65;
+  }
+
+  /* Brand + VIP Level */
+  .hud-brand-group { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 22px; font-weight: 950; letter-spacing: 1.2px;
+    text-transform: uppercase; user-select: none;
+  }
+  .logo-badge {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: grid; place-items: center;
+    box-shadow: 0 0 18px rgba(91, 130, 255, 0.55), inset 0 1px 1px rgba(255,255,255,0.3);
+    animation: neonPulse 3s infinite alternate;
+  }
+  @keyframes neonPulse {
+    from { box-shadow: 0 0 14px rgba(91, 130, 255, 0.45); }
+    to { box-shadow: 0 0 24px rgba(34, 211, 238, 0.75); }
+  }
+  .logo span {
+    background: linear-gradient(90deg, #ffe082, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .player-rank {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 5px 11px; border-radius: 12px;
+    background: rgba(11, 17, 32, 0.8);
+    border: 1px solid rgba(91, 130, 255, 0.25);
+    min-width: 132px;
+  }
+  .rank-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; }
+  .rank-tag { color: var(--cyan); text-shadow: 0 0 8px rgba(34, 211, 238, 0.4); }
+  .rank-xp-txt { color: var(--muted); font-size: 10px; }
+  .xp-bar { height: 5px; background: #162038; border-radius: 99px; overflow: hidden; }
+  .xp-fill {
+    height: 100%; width: 20%;
+    background: linear-gradient(90deg, var(--accent), var(--cyan), var(--gold));
+    border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex; justify-content: center; gap: 6px;
+    background: rgba(8, 12, 23, 0.85);
+    padding: 5px; border-radius: 14px;
+    border: 1px solid rgba(59, 83, 135, 0.45);
+  }
   .tab-btn {
-    background: transparent; border: 0; color: var(--muted); font-weight: 700;
-    padding: 8px 16px; border-radius: 9px; cursor: pointer; transition: .2s; font-size: 14px;
+    display: flex; align-items: center; gap: 7px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--muted); font-weight: 800; font-size: 13px;
+    padding: 9px 15px; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s ease; white-space: nowrap;
   }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(91, 130, 255, 0.35); }
-  .tab-btn:focus-visible, button:focus-visible, .bet-cell:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .tab-btn svg { width: 16px; height: 16px; opacity: 0.75; transition: 0.2s; }
+  .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .tab-btn:hover svg { opacity: 1; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #3b66f5, #6366f1);
+    color: #fff;
+    border-color: rgba(165, 180, 252, 0.4);
+    box-shadow: 0 4px 18px rgba(91, 130, 255, 0.45);
+  }
+  .tab-btn.active svg { opacity: 1; filter: drop-shadow(0 0 4px #fff); }
 
-  .wallet-box { display: flex; align-items: center; gap: 10px; }
-  .wallet {
-    background: #131d33; border: 1px solid var(--line); border-radius: 12px;
-    padding: 9px 15px; font-weight: 800; color: var(--gold); font-size: 15px;
-    display: flex; align-items: center; gap: 6px;
+  /* Right HUD Controls */
+  .hud-right { display: flex; align-items: center; gap: 9px; }
+  .stat-pill {
+    display: flex; flex-direction: column; align-items: flex-end;
+    padding: 4px 10px; border-radius: 11px;
+    background: rgba(13, 19, 35, 0.8); border: 1px solid var(--line);
+    font-size: 11px;
   }
+  .stat-pill span { color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .stat-pill b { font-size: 12px; font-weight: 800; }
+  .profit-pos { color: var(--green); }
+  .profit-neg { color: var(--red); }
+
+  .wallet-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, #16223d, #0f172a);
+    border: 1px solid rgba(255, 200, 87, 0.45);
+    border-radius: 13px; padding: 7px 14px;
+    box-shadow: 0 0 20px rgba(255, 200, 87, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .wallet-amount {
+    font-size: 16px; font-weight: 900; color: var(--gold);
+    text-shadow: 0 0 12px rgba(255, 200, 87, 0.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .wallet-flash { animation: balancePop 0.45s ease; }
+  @keyframes balancePop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.16); color: #fff; }
+    100% { transform: scale(1); }
+  }
+
+  .hud-icon-btn {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: #131d33; border: 1px solid var(--line);
+    color: var(--text); display: grid; place-items: center;
+    cursor: pointer; transition: 0.2s;
+  }
+  .hud-icon-btn:hover { border-color: var(--accent); background: #1b2847; transform: translateY(-1px); }
+  .hud-icon-btn.muted { color: var(--muted); opacity: 0.65; }
+
   .free-btn {
-    background: linear-gradient(135deg, #10b981, #059669); border: 0; color: #fff;
-    font-weight: 800; padding: 9px 13px; border-radius: 12px; cursor: pointer; font-size: 12px;
-    transition: .2s;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 1px solid rgba(167, 243, 208, 0.35);
+    color: #fff; font-weight: 900; padding: 9px 13px;
+    border-radius: 11px; cursor: pointer; font-size: 12px;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+    transition: 0.2s; white-space: nowrap;
   }
   .free-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
   /* LIVE DROP TICKER */
   .live-bar {
     display: flex; align-items: center; gap: 10px; overflow: hidden;
-    background: #0c1324; border: 1px solid var(--line); border-radius: 12px;
-    padding: 8px 14px; margin-bottom: 20px;
+    background: rgba(11, 17, 32, 0.85); border: 1px solid var(--line);
+    border-radius: 13px; padding: 7px 12px; margin-bottom: 18px;
   }
   .live-badge {
-    background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4);
-    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(239, 68, 68, 0.16); color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    font-size: 11px; font-weight: 900; padding: 4px 9px;
+    border-radius: 7px; white-space: nowrap; letter-spacing: 0.5px;
   }
-  .live-feed { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #ef4444;
+    box-shadow: 0 0 8px #ef4444; animation: blink 1.2s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.25; } }
+  .live-feed { display: flex; gap: 9px; overflow-x: auto; scrollbar-width: none; flex: 1; }
   .live-feed::-webkit-scrollbar { display: none; }
   .live-chip {
-    display: flex; align-items: center; gap: 8px; background: #141e36;
-    border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px;
-    white-space: nowrap; font-size: 12px; animation: popIn .3s ease;
+    display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(145deg, #152038, #0e1628);
+    border: 1px solid var(--line); border-bottom: 2px solid var(--rarity-color, #64748b);
+    border-radius: 9px; padding: 4px 10px;
+    white-space: nowrap; font-size: 11.5px;
+    animation: slideChip 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
   }
-  @keyframes popIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+  .live-chip.rare-glow { box-shadow: 0 0 14px rgba(245, 158, 11, 0.22); }
+  @keyframes slideChip { from { opacity: 0; transform: translateX(-16px) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
 
-  /* LAYOUT */
-  .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.85fr); gap: 20px; }
+  /* MAIN LAYOUT */
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(310px, 0.85fr); gap: 18px; align-items: start; }
   .panel {
-    background: linear-gradient(180deg, #121b30, #0d1424);
-    border: 1px solid rgba(72, 96, 146, .5); border-radius: 20px; padding: 22px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(180deg, rgba(18, 27, 48, 0.94), rgba(11, 17, 31, 0.96));
+    border: 1px solid rgba(72, 96, 146, 0.45);
+    border-radius: 20px; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
   .section-title {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    margin: 0 0 14px; font-size: 16px; font-weight: 800;
+    margin: 0 0 14px; font-size: 16px; font-weight: 900; letter-spacing: 0.2px;
   }
+  .tab-view { display: none; animation: fadeTab 0.28s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeTab { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* CASES GRID */
-  .cases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+  /* =========================================================
+     2. CASE OPENING (SKRZYNKI)
+     ========================================================= */
+  .cases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
   .case {
-    border: 1px solid var(--line); background: #111a2e; color: var(--text);
-    border-radius: 14px; padding: 12px 8px; cursor: pointer; text-align: center;
-    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
-    position: relative; overflow: hidden;
+    border: 1px solid var(--line); background: linear-gradient(180deg, #131e36, #0d1526);
+    color: var(--text); border-radius: 15px; padding: 12px 8px;
+    cursor: pointer; text-align: center; position: relative; overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
   }
-  .case:hover { border-color: #4b6cb7; transform: translateY(-4px); box-shadow: 0 10px 24px #02061780; }
+  .case:hover { border-color: #5b82ff; transform: translateY(-4px); box-shadow: 0 12px 26px rgba(2, 6, 23, 0.65); }
   .case.active {
-    border-color: var(--gold); background: linear-gradient(180deg, #1e2c4d, #131d36);
-    box-shadow: 0 8px 24px rgba(255, 200, 87, 0.15);
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #213054, #121b33);
+    box-shadow: 0 8px 28px rgba(255, 200, 87, 0.2), inset 0 0 18px rgba(255, 200, 87, 0.08);
   }
-  .case svg { width: 54px; height: 42px; margin-bottom: 4px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+  .case svg { width: 62px; height: 48px; margin-bottom: 5px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6)); transition: transform 0.25s; }
+  .case:hover svg { transform: scale(1.07) rotate(-2deg); }
   .case b { display: block; font-size: 13px; }
-  .case small { display: block; color: var(--gold); font-weight: 700; margin-top: 3px; font-size: 12px; }
+  .case small { display: block; color: var(--gold); font-weight: 800; margin-top: 3px; font-size: 12px; }
 
-  /* MULTI-OPEN REELS */
   .reels-container { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
   .reel-shell {
     position: relative; overflow: hidden; border: 1px solid #354770;
-    background: #070b14; border-radius: 14px; padding: 10px 0;
-    box-shadow: inset 0 0 25px rgba(0,0,0,0.8);
+    background: radial-gradient(circle at center, #0e1629, #060a12);
+    border-radius: 15px; padding: 10px 0;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.9);
   }
+  .reel-shell::before, .reel-shell::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 65px; z-index: 2; pointer-events: none;
+  }
+  .reel-shell::before { left: 0; background: linear-gradient(90deg, #060a12, transparent); }
+  .reel-shell::after { right: 0; background: linear-gradient(-90deg, #060a12, transparent); }
+
   .reel { display: flex; gap: 10px; width: max-content; will-change: transform; padding: 2px 0; }
   .reel-card {
-    width: 144px; height: 142px; flex: 0 0 144px;
-    border: 1px solid var(--line); border-radius: 12px;
-    background: linear-gradient(170deg, #18233c, #0f1626);
+    width: 144px; height: 144px; flex: 0 0 144px;
+    border: 1px solid var(--line); border-radius: 13px;
+    background: linear-gradient(170deg, #192540, #0e1525);
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     text-align: center; padding: 10px 8px; position: relative; overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
   }
   .reel-card::after {
     content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
     background: var(--rarity-color, #64748b);
+    box-shadow: 0 -2px 10px var(--rarity-color, #64748b);
   }
-  .reel-card svg { width: 108px; height: 54px; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); }
-  .reel-card b { font-size: 11.5px; line-height: 1.2; display: block; margin-top: 4px; }
-  .reel-card small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .reel-card svg { width: 112px; height: 56px; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.65)); }
+  .reel-card b { font-size: 11.5px; line-height: 1.2; display: block; margin-top: 3px; }
+  .reel-card small { font-size: 11px; color: var(--gold); font-weight: 800; }
   .reel-card.winner {
     border: 2px solid var(--gold);
-    background: linear-gradient(170deg, #2a2416, #141a2b);
-    box-shadow: 0 0 28px rgba(255, 200, 87, 0.45);
-    transform: scale(1.03); z-index: 1;
-    animation: winnerPulse 1s ease-in-out infinite alternate;
+    background: linear-gradient(170deg, #332914, #141b2e);
+    box-shadow: 0 0 32px rgba(255, 200, 87, 0.55);
+    transform: scale(1.04); z-index: 1;
+    animation: winnerPulse 0.9s ease-in-out infinite alternate;
   }
-  @keyframes winnerPulse { to { box-shadow: 0 0 38px rgba(255, 200, 87, .78); } }
+  @keyframes winnerPulse {
+    from { box-shadow: 0 0 22px rgba(255, 200, 87, 0.45); }
+    to { box-shadow: 0 0 42px rgba(255, 200, 87, 0.85); }
+  }
 
   .pointer {
-    position: absolute; z-index: 3; left: 50%; top: 0; bottom: 0; width: 2px;
-    background: var(--gold); box-shadow: 0 0 12px var(--gold);
+    position: absolute; z-index: 4; left: 50%; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(180deg, var(--gold), #fff, var(--gold));
+    box-shadow: 0 0 14px var(--gold);
   }
   .pointer::before {
-    content: ""; position: absolute; top: 0; left: -6px;
-    border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--gold);
+    content: ""; position: absolute; top: 0; left: -7px;
+    border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 11px solid var(--gold);
   }
   .pointer::after {
-    content: ""; position: absolute; bottom: 0; left: -6px;
-    border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 10px solid var(--gold);
+    content: ""; position: absolute; bottom: 0; left: -7px;
+    border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 11px solid var(--gold);
   }
 
-  /* CONTROLS */
   .controls-bar {
     display: flex; justify-content: space-between; align-items: center;
-    gap: 12px; flex-wrap: wrap; background: #0c1322; padding: 12px 14px;
-    border-radius: 14px; border: 1px solid var(--line);
+    gap: 12px; flex-wrap: wrap; background: #0b1221; padding: 12px 15px;
+    border-radius: 15px; border: 1px solid var(--line);
   }
   .qty-selector { display: flex; gap: 6px; align-items: center; }
   .qty-btn {
     background: #162138; border: 1px solid var(--line); color: var(--muted);
-    font-weight: 800; padding: 8px 12px; border-radius: 9px; cursor: pointer; transition: .15s;
+    font-weight: 800; padding: 8px 13px; border-radius: 9px; cursor: pointer; transition: 0.15s;
   }
-  .qty-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .qty-btn:hover { color: #fff; border-color: var(--accent); }
+  .qty-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 14px rgba(91, 130, 255, 0.4); }
+
   .btn-open {
-    border: 0; border-radius: 11px; padding: 12px 24px; font-weight: 900; font-size: 14px;
-    cursor: pointer; color: #111827; background: linear-gradient(135deg, #ffe082, #f59e0b);
-    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3); transition: .2s;
+    border: 0; border-radius: 12px; padding: 12px 26px; font-weight: 950; font-size: 14px;
+    cursor: pointer; color: #111827;
+    background: linear-gradient(135deg, #ffe082, #f59e0b);
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.35);
+    transition: 0.2s; letter-spacing: 0.3px;
   }
-  .btn-open:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn-open:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
   .btn-open:disabled { opacity: 0.45; cursor: not-allowed; }
-  .fast-toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+
+  .fast-toggle { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none; }
+  .fast-toggle input { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; }
 
   .result-banner {
-    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    margin-top: 12px; padding: 12px 15px; border-radius: 12px;
     background: rgba(255, 200, 87, 0.08); border: 1px solid rgba(255, 200, 87, 0.25);
-    color: var(--gold); font-weight: 700; min-height: 44px; display: flex; align-items: center;
+    color: var(--gold); font-weight: 800; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
 
-  /* LOOT PREVIEW */
-  .loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+  .loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
   .loot-card {
-    background: #10182b; border: 1px solid var(--line); border-radius: 12px;
+    background: #10182b; border: 1px solid var(--line); border-radius: 13px;
     padding: 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
     border-bottom: 3px solid var(--rarity-color); position: relative;
-    transition: transform .2s ease, border-color .2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
   }
-  .loot-card:hover { transform: translateY(-3px); }
+  .loot-card:hover { transform: translateY(-3px); border-color: var(--rarity-color); }
   .loot-card svg { width: 115px; height: 56px; margin: 4px 0; }
   .loot-card b { font-size: 12px; }
-  .loot-card small { color: var(--muted); font-size: 11px; }
+  .loot-card small { color: var(--gold); font-size: 11px; font-weight: 700; }
   .chance-pill {
-    position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 700;
-    background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px; color: var(--muted);
+    position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 800;
+    background: rgba(255,255,255,0.07); padding: 2px 6px; border-radius: 6px; color: var(--muted);
   }
 
-  /* UPGRADER TAB */
+  /* =========================================================
+     3. UPGRADER
+     ========================================================= */
   .upgrader-grid {
-    display: grid; grid-template-columns: 1fr 240px 1fr; gap: 16px; align-items: center;
-    margin-bottom: 20px;
+    display: grid; grid-template-columns: 1fr 245px 1fr; gap: 16px; align-items: center;
+    margin-bottom: 18px;
   }
   .upg-box {
-    background: #0c1322; border: 1px dashed #3b4f7a; border-radius: 16px;
-    padding: 16px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between;
+    background: #0b1221; border: 1px dashed #3b4f7a; border-radius: 16px;
+    padding: 15px; min-height: 235px; display: flex; flex-direction: column; justify-content: space-between;
   }
-  .upg-selected-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: auto 0; }
+  .upg-selected-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: auto 0; max-height: 155px; overflow-y: auto; }
   .upg-mini-item {
     background: #16223b; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px;
-    text-align: center; width: 95px; position: relative; cursor: pointer;
+    text-align: center; width: 92px; cursor: pointer; transition: 0.15s;
   }
-  .upg-mini-item svg { width: 70px; height: 36px; }
+  .upg-mini-item:hover { border-color: var(--red); }
+  .upg-mini-item svg { width: 68px; height: 34px; }
   .upg-mini-item b { display: block; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .upg-mini-item span { font-size: 10px; color: var(--gold); font-weight: 700; }
+  .upg-mini-item span { font-size: 10px; color: var(--gold); font-weight: 800; }
 
-  /* UPGRADER WHEEL */
   .wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .wheel-ring {
-    width: 210px; height: 210px; border-radius: 50%; position: relative;
+    width: 216px; height: 216px; border-radius: 50%; position: relative;
     display: flex; align-items: center; justify-content: center;
     background: conic-gradient(var(--green) 0deg, #1e293b 0deg);
-    box-shadow: 0 0 30px rgba(0,0,0,0.6), inset 0 0 15px rgba(0,0,0,0.8);
-    border: 4px solid #263554;
+    box-shadow: 0 0 34px rgba(0,0,0,0.75), inset 0 0 18px rgba(0,0,0,0.85);
+    border: 5px solid #283859;
+    transition: box-shadow 0.3s;
+  }
+  .wheel-ring.win-flash { box-shadow: 0 0 45px rgba(16, 185, 129, 0.85); border-color: var(--green); }
+  .wheel-ring.lose-flash { box-shadow: 0 0 45px rgba(239, 68, 68, 0.85); border-color: var(--red); animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
   }
   .wheel-inner {
-    width: 156px; height: 156px; border-radius: 50%; background: #0e1526;
+    width: 158px; height: 158px; border-radius: 50%; background: #0c1324;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 2px solid var(--line); z-index: 2; text-align: center;
   }
-  .wheel-inner .pct { font-size: 28px; font-weight: 900; color: var(--text); }
-  .wheel-inner small { font-size: 11px; color: var(--muted); }
+  .wheel-inner .pct { font-size: 28px; font-weight: 950; color: var(--text); }
+  .wheel-inner small { font-size: 11px; color: var(--muted); font-weight: 700; }
   .wheel-needle-arm {
     position: absolute; inset: 0; z-index: 3; pointer-events: none;
     transform: rotate(0deg);
   }
   .wheel-needle {
-    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
     width: 0; height: 0;
-    border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid var(--gold);
-    filter: drop-shadow(0 0 6px var(--gold));
+    border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 18px solid var(--gold);
+    filter: drop-shadow(0 0 8px var(--gold));
   }
 
+  .mult-pills { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mult-btn {
+    background: #141f38; border: 1px solid var(--line); color: var(--muted);
+    font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .mult-btn:hover, .mult-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
   .target-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;
-    max-height: 310px; overflow-y: auto; padding-right: 4px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px;
+    max-height: 300px; overflow-y: auto; padding-right: 4px;
   }
   .target-card {
     background: #10182b; border: 1px solid var(--line); border-radius: 12px; padding: 10px;
-    text-align: center; cursor: pointer; transition: .15s; border-bottom: 3px solid var(--rarity-color);
+    text-align: center; cursor: pointer; transition: 0.15s; border-bottom: 3px solid var(--rarity-color);
   }
   .target-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .target-card.active { border-color: var(--gold); background: #1d2842; box-shadow: 0 0 15px rgba(255,200,87,0.2); }
-  .target-card svg { width: 100px; height: 48px; }
+  .target-card.active { border-color: var(--gold); background: #1d2842; box-shadow: 0 0 16px rgba(255,200,87,0.25); }
+  .target-card svg { width: 96px; height: 46px; }
   .target-card b { display: block; font-size: 11.5px; margin-top: 4px; }
-  .target-card span { font-size: 11px; color: var(--gold); font-weight: 700; }
-
-  /* INVENTORY SIDEBAR */
-  .inv-header-actions { display: flex; gap: 6px; margin-bottom: 12px; }
-  .btn-sell-all {
-    width: 100%; background: #1c2944; border: 1px solid #334770; color: #dbeafe;
-    padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 12px; cursor: pointer;
-  }
-  .btn-sell-all:hover:not(:disabled) { background: #263759; }
-  .btn-sell-all:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .inventory { display: flex; flex-direction: column; gap: 8px; max-height: 620px; overflow-y: auto; padding-right: 4px; }
-  .inv-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    background: #10182b; border: 1px solid var(--line); padding: 8px 10px;
-    border-radius: 12px; border-left: 4px solid var(--rarity-color);
-  }
-  .inv-item.in-upg { border-color: var(--gold); background: #1d253b; }
-  .inv-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .inv-left svg { width: 68px; height: 34px; flex-shrink: 0; }
-  .inv-info { min-width: 0; }
-  .inv-info b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .inv-info small { color: var(--muted); font-size: 11px; }
-  .inv-actions { display: flex; gap: 5px; flex-shrink: 0; }
-  .btn-sm {
-    border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid;
-  }
-  .btn-sell { background: #1e2d4a; color: #e2e8f0; border-color: #364d7a; }
-  .btn-sell:hover { background: #293d63; }
-  .btn-upg-add { background: rgba(91, 130, 255, 0.15); color: #93c5fd; border-color: rgba(91, 130, 255, 0.4); }
-  .btn-upg-add.added { background: var(--gold); color: #111827; border-color: var(--gold); }
-
-  /* ROULETTE */
-  .roulette-intro {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    margin-bottom: 16px; padding: 14px 16px; border: 1px solid #3d3155;
-    border-radius: 14px; background: linear-gradient(110deg, #211936, #10182b 72%);
-  }
-  .roulette-intro strong { display: block; font-size: 15px; }
-  .roulette-intro small { color: var(--muted); }
-  .roulette-stage {
-    display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 1.5fr);
-    gap: 22px; align-items: center; margin-bottom: 18px;
-    padding: 20px; border: 1px solid #273957; border-radius: 18px;
-    background: radial-gradient(ellipse at 35% 50%, #1d2a42, #0a1020 68%);
-  }
-  .roulette-wheel-wrap { display: flex; align-items: center; justify-content: center; position: relative; }
-  .roulette-pointer {
-    position: absolute; z-index: 4; top: -4px; left: 50%; transform: translateX(-50%);
-    width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent;
-    border-top: 20px solid var(--gold); filter: drop-shadow(0 0 7px var(--gold));
-  }
-  .roulette-wheel {
-    --wheel-size: 252px;
-    width: var(--wheel-size); height: var(--wheel-size); position: relative; border-radius: 50%;
-    border: 9px solid #a47735;
-    background: repeating-conic-gradient(from -4.865deg, #0d6b47 0deg 9.73deg, #172033 9.73deg 19.46deg);
-    box-shadow: 0 0 0 5px #342817, 0 14px 36px #000b, inset 0 0 0 8px #111827;
-    transition: transform 5.2s cubic-bezier(.08,.75,.12,1);
-  }
-  .roulette-wheel::before {
-    content: ""; position: absolute; inset: 18px; border-radius: 50%;
-    border: 2px solid rgba(255, 200, 87, .65); box-shadow: inset 0 0 18px #000b;
-  }
-  .wheel-number {
-    position: absolute; left: 50%; top: 50%; width: 22px; height: 22px;
-    display: grid; place-items: center; border-radius: 5px; background: #182238;
-    color: #f8fafc; font-size: 9px; font-weight: 900; box-shadow: 0 1px 5px #0009;
-  }
-  .wheel-number.red { background: #a92332; }
-  .wheel-number.green { background: #087a50; color: #fff; }
-  .wheel-number.hit { background: var(--gold); color: #111827; box-shadow: 0 0 14px var(--gold); }
-  .wheel-hub {
-    position: absolute; z-index: 2; inset: 50%; width: 72px; height: 72px; transform: translate(-50%, -50%);
-    display: grid; place-items: center; border-radius: 50%; border: 4px solid #b78a43;
-    background: radial-gradient(circle at 35% 30%, #263653, #0b1120 75%);
-    color: var(--gold); font-weight: 900; font-size: 14px; box-shadow: 0 0 16px #000;
-  }
-  .roulette-wheel.spinning { filter: brightness(1.15); }
-  .roulette-info { text-align: center; }
-  .roulette-info .last-result { font-size: 13px; color: var(--muted); }
-  .roulette-result-number {
-    width: 76px; height: 76px; margin: 10px auto; display: grid; place-items: center;
-    border: 3px solid #d5a74e; border-radius: 18px; font-size: 34px; font-weight: 900;
-    background: #182238; box-shadow: 0 0 26px #ffc85725;
-  }
-  .roulette-result-number.red { background: #a92332; }
-  .roulette-result-number.green { background: #087a50; }
-  .roulette-result-number.win { animation: resultPop .55s cubic-bezier(.2,1.5,.4,1); }
-  @keyframes resultPop { from { transform: scale(.65) rotate(-12deg); opacity: .4; } to { transform: scale(1); opacity: 1; } }
-  .roulette-table-wrap {
-    overflow-x: auto; padding: 12px; border: 1px solid #315943; border-radius: 16px;
-    background: linear-gradient(135deg, #0d513a, #093b2d);
-    box-shadow: inset 0 0 30px #041e18a8, 0 12px 30px #0005;
-  }
-  .roulette-table { min-width: 520px; display: grid; grid-template-columns: 58px repeat(12, minmax(34px, 1fr)); gap: 5px; }
-  .bet-cell {
-    min-height: 42px; position: relative; border: 1px solid #ffffff3b; border-radius: 7px;
-    color: #fff; font-weight: 900; cursor: pointer; transition: transform .15s, filter .15s, box-shadow .15s;
-    box-shadow: inset 0 1px #ffffff20, 0 2px 3px #0004;
-  }
-  .bet-cell:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.2); }
-  .bet-cell:disabled { opacity: .55; cursor: not-allowed; }
-  .bet-cell.number-red { background: linear-gradient(145deg, #c83443, #821b2a); }
-  .bet-cell.number-black { background: linear-gradient(145deg, #30394c, #111827); }
-  .bet-cell.number-green { background: linear-gradient(145deg, #109365, #075438); }
-  .bet-cell.zero-cell { grid-row: span 3; min-height: 136px; }
-  .bet-cell .bet-chip {
-    position: absolute; right: -5px; top: -7px; min-width: 23px; height: 23px; padding: 0 4px;
-    display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%;
-    color: #151515; background: var(--gold); font-size: 9px; box-shadow: 0 2px 7px #0008;
-  }
-  .outside-bets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 7px; }
-  .outside-bets .bet-cell { min-height: 40px; font-size: 11px; }
-  .outside-bets .bet-cell.red-bet { background: #a92332; }
-  .outside-bets .bet-cell.black-bet { background: #172033; }
-  .outside-bets .bet-cell.neutral-bet { background: #285d48; }
-  .roulette-controls {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px;
-    background: #0c1322;
-  }
-  .chip-selector { display: flex; gap: 7px; align-items: center; }
-  .chip-btn {
-    width: 40px; height: 40px; border: 2px dashed #dbeafe; border-radius: 50%;
-    color: #111827; background: var(--chip-color, #ffc857); font-weight: 900; cursor: pointer;
-    box-shadow: 0 3px 8px #0007; transition: transform .15s, box-shadow .15s;
-  }
-  .chip-btn:hover { transform: translateY(-3px) rotate(-8deg); }
-  .chip-btn.active { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 14px var(--chip-color); }
-  .roulette-actions { display: flex; align-items: center; gap: 8px; }
-  .roulette-bet-total { color: var(--gold); font-weight: 800; font-size: 13px; }
-  .roulette-message { margin-top: 12px; }
-  .roulette-message.win-message { color: #6ee7b7; border-color: #10b98170; background: #10b98112; }
-  .roulette-message.lose-message { color: #fca5a5; border-color: #ef444470; background: #ef444412; }
-  .clear-bets-btn { border: 1px solid #394b6d; border-radius: 10px; padding: 10px 13px; color: #dbeafe; background: #18243a; font-weight: 800; cursor: pointer; }
-  .clear-bets-btn:hover { background: #253656; }
-
-  /* FRUIT SLOTS */
-  .slot-machine {
-    --slot-glow: rgba(91, 130, 255, .16);
-    position: relative; overflow: hidden; padding: 24px;
-    border: 1px solid #394669; border-radius: 20px;
-    background:
-      radial-gradient(ellipse at 50% 0%, var(--slot-glow), transparent 62%),
-      linear-gradient(145deg, #1a2440, #0b1120 75%);
-    box-shadow: 0 18px 48px #0007, inset 0 1px #ffffff12;
-    transition: border-color .35s ease, box-shadow .35s ease;
-  }
-  .slot-machine.jackpot {
-    --slot-glow: rgba(255, 190, 65, .34);
-    border-color: #e6b24e;
-    box-shadow: 0 0 40px #ffbf4640, 0 18px 48px #0007, inset 0 1px #ffffff20;
-    animation: jackpotLift .8s cubic-bezier(.2,.8,.2,1) both;
-  }
-  @keyframes jackpotLift {
-    0% { transform: scale(.985); }
-    55% { transform: scale(1.012); }
-    100% { transform: scale(1); }
-  }
-  .slot-heading { text-align: center; margin-bottom: 20px; }
-  .slot-heading strong { display: block; font-size: 19px; letter-spacing: .08em; }
-  .slot-heading small { color: var(--muted); }
-  .slot-reels {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
-    max-width: 560px; margin: auto; padding: 14px;
-    border: 1px solid #d5a74e80; border-radius: 18px;
-    background: linear-gradient(145deg, #322643, #111827 70%);
-    box-shadow: inset 0 0 24px #000a, 0 8px 26px #0007;
-  }
-  .slot-window {
-    display: grid; place-items: center; min-height: 132px; overflow: hidden;
-    border: 2px solid #d9b866; border-radius: 14px;
-    background: linear-gradient(180deg, #f8fafc, #cbd5e1);
-    box-shadow: inset 0 0 20px #33415535, 0 3px 10px #0008;
-  }
-  .slot-symbol {
-    display: block; font-size: clamp(54px, 9vw, 82px); line-height: 1;
-    filter: drop-shadow(0 5px 3px #33415570);
-  }
-  .slot-reels.spinning .slot-symbol { animation: slotRoll .38s linear infinite; }
-  @keyframes slotRoll {
-    0% { transform: translateY(-26px) rotate(-5deg); opacity: .68; }
-    50% { transform: translateY(0) rotate(0); opacity: 1; }
-    100% { transform: translateY(26px) rotate(5deg); opacity: .68; }
-  }
-  .slot-machine.jackpot .slot-window { border-color: #fff0a8; box-shadow: 0 0 22px #ffc85780, inset 0 0 20px #33415535; }
-  .slot-controls {
-    display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
-    gap: 12px; margin-top: 20px;
-  }
-  .slot-bets { display: flex; align-items: center; gap: 7px; }
-  .slot-bet-btn {
-    min-width: 54px; padding: 9px 11px; border: 1px solid #354770; border-radius: 10px;
-    color: #cbd5e1; background: #111a2e; font-weight: 800; cursor: pointer;
-    transition: transform .18s ease, background .18s ease, border-color .18s ease;
-  }
-  .slot-bet-btn:hover:not(:disabled) { transform: translateY(-2px); }
-  .slot-bet-btn.active { color: #111827; border-color: var(--gold); background: var(--gold); }
-  .slot-bet-btn:disabled { opacity: .5; cursor: not-allowed; }
-  .slot-payouts {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px;
-    margin-top: 20px;
-  }
-  .slot-payout {
-    padding: 9px 10px; border: 1px solid #283653; border-radius: 10px;
-    background: #0c1322; color: #cbd5e1; font-size: 12px;
-  }
-  .slot-payout strong { color: var(--gold); }
-  .slot-message { justify-content: center; text-align: center; }
-  .slot-message.jackpot-message { color: #ffe08a; border-color: #ffc85780; background: #ffc85714; }
-
-  .hidden { display: none !important; }
-  .muted { color: var(--muted); font-size: 12.5px; }
-
-  @media (max-width: 960px) {
-    .layout { grid-template-columns: minmax(0, 1fr); }
-    .layout > .panel { min-width: 0; }
-    .cases { grid-template-columns: repeat(3, 1fr); }
-    .upgrader-grid { grid-template-columns: 1fr; }
-    .roulette-stage { grid-template-columns: minmax(0, 1fr); }
-    .roulette-wheel { --wheel-size: 230px; }
-  }
-  @media (max-width: 520px) {
-    .cases { grid-template-columns: repeat(2, 1fr); }
-    .wrap { padding: 12px 10px 36px; }
-    .panel { padding: 15px; }
-    .top { justify-content: center; padding: 12px; }
-    .roulette-intro { align-items: flex-start; flex-direction: column; }
-    .roulette-stage { padding: 15px 8px; }
-    .roulette-wheel { --wheel-size: 218px; }
-    .roulette-controls { align-items: stretch; }
-    .roulette-actions { justify-content: space-between; }
-    .outside-bets { grid-template-columns: repeat(3, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  }
-</style>
-</head>
-<body>
-
-<div class="wrap">
-  <!-- TOP NAVIGATION -->
-  <header class="top">
-    <div class="logo">CASE<span>LAB</span></div>
-    <nav class="nav-tabs">
-      <button class="tab-btn active" data-tab="cases">📦 Skrzynki</button>
-      <button class="tab-btn" data-tab="upgrader">⚡ Upgrader</button>
-      <button class="tab-btn" data-tab="roulette">🎰 Ruletka</button>
-      <button class="tab-btn" data-tab="slots">🍒 Sloty</button>
-    </nav>
-    <div class="wallet-box">
-      <button class="free-btn" id="dailyBtn">+1 000 monet</button>
-      <div class="wallet">● <span id="coins">5 000</span></div>
-    </div>
-  </header>
-
-  <!-- LIVE DROPS FEED -->
-  <div class="live-bar">
-    <span class="live-badge">● LIVE DROPY</span>
-    <div class="live-feed" id="liveFeed"></div>
-  </div>
-
-  <div class="layout">
-    <!-- MAIN WORKSPACE -->
-    <main class="panel">
-      <!-- TAB 1: CASE OPENING -->
-      <div id="tab-cases">
-        <div class="section-title">
-          <span>Wybierz skrzynkę</span>
-          <span class="muted" id="caseDesc">Klasyczny zestaw na start</span>
-        </div>
-        <div class="cases" id="casesGrid"></div>
-
-        <div class="reels-container" id="reelsContainer"></div>
-
-        <div class="controls-bar">
-          <div class="qty-selector">
-            <span class="muted" style="margin-right:4px">Ilość:</span>
-            <button class="qty-btn active" data-qty="1">1x</button>
-            <button class="qty-btn" data-qty="2">2x</button>
-            <button class="qty-btn" data-qty="3">3x</button>
-            <button class="qty-btn" data-qty="4">4x</button>
-          </div>
-          <label class="fast-toggle">
-            <input type="checkbox" id="fastSpin"> Szybkie otwieranie
-          </label>
-          <button class="btn-open" id="openBtn">OTWÓRZ (250 monet)</button>
-        </div>
-
-        <div class="result-banner" id="resultBanner">Wybierz skrzynkę, ustaw ilość (1x–4x) i zakręć taśmą!</div>
-
-        <div class="section-title" style="margin-top:22px">
-          <span>Zawartość skrzynki</span>
-          <span class="muted">Szanse dropu</span>
-        </div>
-        <div class="loot-grid" id="lootGrid"></div>
-      </div>
-
-      <!-- TAB 2: UPGRADER -->
-      <div id="tab-upgrader" class="hidden">
-        <div class="section-title">
-          <span>Upgrader Skinów</span>
-          <span class="muted">Zaznacz do 4 przedmiotów z ekwipunku i wybierz cel</span>
-        </div>
-
-        <div class="upgrader-grid">
-          <!-- LEFT: SELECTED ITEMS -->
-          <div class="upg-box">
-            <div style="display:flex;justify-content:space-between;font-size:12px">
-              <b>Twoja oferta (<span id="upgCount">0</span>/4)</b>
-              <span style="color:var(--gold);font-weight:800" id="upgOfferVal">0 monet</span>
-            </div>
-            <div class="upg-selected-list" id="upgSelectedList">
-              <span class="muted" style="text-align:center">Kliknij „+ Ulepsz” przy przedmiotach w ekwipunku po prawej</span>
-            </div>
-            <button class="btn-sell-all" id="clearUpgBtn" style="font-size:11px;padding:6px">Wyczyść wybrane</button>
-          </div>
-
-          <!-- CENTER: WHEEL -->
-          <div class="wheel-wrap">
-            <div class="wheel-ring" id="wheelRing">
-              <div class="wheel-needle-arm" id="wheelNeedleArm"><div class="wheel-needle"></div></div>
-              <div class="wheel-inner">
-                <span class="pct" id="upgChance">0.0%</span>
-                <small id="upgMulti">Mnożnik: 0.00x</small>
-              </div>
-            </div>
-            <button class="btn-open" id="upgradeBtn" style="width:100%" disabled>ULEPSZ TERAZ</button>
-          </div>
-
-          <!-- RIGHT: TARGET ITEM -->
-          <div class="upg-box">
-            <div style="display:flex;justify-content:space-between;font-size:12px">
-              <b>Wybrany cel</b>
-              <span style="color:var(--gold);font-weight:800" id="upgTargetVal">0 monet</span>
-            </div>
-            <div id="upgTargetPreview" style="margin:auto;text-align:center">
-              <span class="muted">Wybierz docelowy skin z listy poniżej</span>
-            </div>
-            <div style="font-size:11px;color:var(--muted);text-align:center">Maksymalna szansa: 80%</div>
-          </div>
-        </div>
-
-        <div class="result-banner" id="upgResultBanner" style="margin-bottom:18px">Wybierz swoje skiny oraz docelowy przedmiot, aby obliczyć szansę ulepszenia.</div>
-
-        <div class="section-title">
-          <span>Wybierz skin docelowy</span>
-          <span class="muted">Wszystkie dostępne bronie i kosy</span>
-        </div>
-        <div class="target-grid" id="targetGrid"></div>
-      </div>
-
-      <!-- TAB 3: ROULETTE -->
-      <div id="tab-roulette" class="hidden">
-        <div class="section-title">
-          <span>Ruletka europejska</span>
-          <span class="muted">Jedno zero · wypłata za trafienie</span>
-        </div>
-        <div class="roulette-intro">
-          <div>
-            <strong>Stół do obstawiania</strong>
-            <small>Wybierz żeton, a następnie kliknij pole. Zakłady są za wirtualne monety.</small>
-          </div>
-          <span class="live-badge">● 0–36</span>
-        </div>
-        <div class="roulette-stage">
-          <div class="roulette-wheel-wrap">
-            <span class="roulette-pointer"></span>
-            <div class="roulette-wheel" id="rouletteWheel" aria-label="Koło ruletki">
-              <div class="wheel-hub">CASELAB</div>
-              <div id="rouletteNumbers"></div>
-            </div>
-          </div>
-          <div class="roulette-info">
-            <div class="last-result">OSTATNI WYNIK</div>
-            <div class="roulette-result-number green" id="rouletteResult">—</div>
-            <div class="muted" id="rouletteStatus">Postaw żetony na stole, aby rozpocząć rundę.</div>
-          </div>
-        </div>
-        <div class="roulette-table-wrap">
-          <div class="roulette-table" id="rouletteTable" aria-label="Stół zakładów ruletki"></div>
-          <div class="outside-bets" id="outsideBets"></div>
-        </div>
-        <div class="roulette-controls">
-          <div class="chip-selector" aria-label="Wybierz wartość żetonu">
-            <span class="muted">Żeton:</span>
-            <button class="chip-btn active" data-chip="10" style="--chip-color:#f8fafc" aria-label="Żeton 10">10</button>
-            <button class="chip-btn" data-chip="50" style="--chip-color:#60a5fa" aria-label="Żeton 50">50</button>
-            <button class="chip-btn" data-chip="100" style="--chip-color:#fb7185" aria-label="Żeton 100">100</button>
-            <button class="chip-btn" data-chip="500" style="--chip-color:#c084fc" aria-label="Żeton 500">500</button>
-          </div>
-          <div class="roulette-actions">
-            <span class="roulette-bet-total" id="rouletteBetTotal">Stawki: 0 monet</span>
-            <button class="clear-bets-btn" id="clearBetsBtn">Wyczyść stół</button>
-            <button class="btn-open" id="spinRouletteBtn">ZAKRĘĆ</button>
-          </div>
-        </div>
-        <div class="result-banner roulette-message" id="rouletteMessage" aria-live="polite">
-          Wypłata: 36x za numer, 2x za kolor lub parzystość. Zero przegrywa zakłady zewnętrzne.
-        </div>
-      </div>
-
-      <!-- TAB 4: FRUIT SLOTS -->
-      <div id="tab-slots" class="hidden">
-        <div class="section-title">
-          <span>Owocowy slot</span>
-          <span class="muted">Trzy bębny · mnożniki za układy</span>
-        </div>
-        <div class="slot-machine" id="slotMachine">
-          <div class="slot-heading">
-            <strong>🍒 LUCKY REELS 🍋</strong>
-            <small>Wybierz stawkę i zakręć trzema bębnami</small>
-          </div>
-          <div class="slot-reels" id="slotReels" aria-label="Bębny automatu">
-            <div class="slot-window"><span class="slot-symbol" id="slotSymbol0">🍒</span></div>
-            <div class="slot-window"><span class="slot-symbol" id="slotSymbol1">🍋</span></div>
-            <div class="slot-window"><span class="slot-symbol" id="slotSymbol2">🍊</span></div>
-          </div>
-          <div class="slot-controls">
-            <div class="slot-bets" aria-label="Wybierz stawkę">
-              <span class="muted">Stawka:</span>
-              <button class="slot-bet-btn" data-slot-bet="25">25</button>
-              <button class="slot-bet-btn active" data-slot-bet="50">50</button>
-              <button class="slot-bet-btn" data-slot-bet="100">100</button>
-              <button class="slot-bet-btn" data-slot-bet="250">250</button>
-            </div>
-            <button class="btn-open" id="spinSlotsBtn">ZAKRĘĆ · 50 MONET</button>
-          </div>
-          <div class="result-banner slot-message" id="slotMessage" aria-live="polite">
-            Trzy takie same symbole wygrywają mnożnik. Stawka jest pobierana przed obrotem.
-          </div>
-        </div>
-        <div class="section-title" style="margin-top:22px">
-          <span>Tabela wypłat</span>
-          <span class="muted">Mnożnik od postawionej stawki</span>
-        </div>
-        <div class="slot-payouts">
-          <div class="slot-payout">🍒 Wiśnie <strong>3x</strong></div>
-          <div class="slot-payout">🍋 Cytryny <strong>4x</strong></div>
-          <div class="slot-payout">🍊 Pomarańcze <strong>6x</strong></div>
-          <div class="slot-payout">🍇 Winogrona <strong>8x</strong></div>
-          <div class="slot-payout">🔔 Dzwonki <strong>10x</strong></div>
-          <div class="slot-payout">🍉 Arbuzy <strong>12x</strong></div>
-          <div class="slot-payout">💎 Diamenty <strong>20x</strong></div>
-          <div class="slot-payout">7️⃣ Jackpot <strong>30x</strong></div>
-        </div>
-      </div>
-    </main>
-
-    <!-- SIDEBAR: INVENTORY -->
-    <aside class="panel">
-      <div class="section-title">
-        <span>Twój ekwipunek</span>
-        <span style="color:var(--gold);font-size:13px" id="invTotalVal">0 monet</span>
-      </div>
-      <div class="inv-header-actions">
-        <button class="btn-sell-all" id="sellAllBtn" disabled>Sprzedaj wszystko (75% wartości)</button>
-      </div>
-      <div class="inventory" id="inventoryList"></div>
-    </aside>
-  </div>
-</div>
-
-<script>
-// === WEKTOROWE GRAFIKI BRONI I SKRZYNEK (SVG) ===
-function getWeaponSVG(type, c1, c2, c3 = "#1e293b") {
-  const uid = Math.random().toString(36).slice(2, 7);
-  const grad = `<defs><linearGradient id="g_${uid}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient></defs>`;
-
-  const shapes = {
-    pistol: `${grad}
-      <path d="M26 24 L112 24 L116 32 L106 38 L62 38 L52 68 L32 68 L40 38 L24 35 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <rect x="44" y="21" width="58" height="4" rx="1" fill="${c1}"/>
-      <path d="M58 38 L68 38 L65 48 L55 48 Z" fill="none" stroke="#94a3b8" stroke-width="2"/>
-      <rect x="35" y="42" width="12" height="22" rx="2" fill="#0f172a" opacity="0.65"/>`,
-
-    smg: `${grad}
-      <path d="M18 32 L42 28 L114 28 L122 36 L112 43 L85 43 L82 68 L70 68 L73 43 L56 43 L48 66 L34 66 L41 43 L16 42 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <rect x="122" y="31" width="12" height="6" rx="1" fill="#475569"/>
-      <rect x="52" y="23" width="34" height="5" rx="1" fill="${c2}"/>`,
-
-    ak: `${grad}
-      <path d="M8 38 L38 32 L112 32 L116 39 L94 42 L88 68 L74 66 L80 42 L58 42 L50 66 L36 66 L43 42 L8 52 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <path d="M8 38 L36 33 L36 44 L8 52 Z" fill="#78350f"/>
-      <rect x="114" y="34" width="22" height="4" fill="#334155"/>
-      <path d="M62 28 L88 28 L86 32 L62 32 Z" fill="${c1}"/>`,
-
-    m4: `${grad}
-      <path d="M6 34 L34 34 L42 30 L108 30 L112 39 L86 41 L83 66 L71 66 L74 41 L56 41 L49 65 L37 65 L43 41 L6 45 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <rect x="112" y="33" width="24" height="4" fill="#1e293b"/>
-      <rect x="52" y="24" width="38" height="6" rx="1" fill="#0f172a"/>
-      <rect x="88" y="31" width="20" height="8" fill="${c1}" opacity="0.8"/>`,
-
-    awp: `${grad}
-      <path d="M4 36 L34 32 L106 32 L110 40 L76 42 L72 62 L58 62 L62 42 L44 42 L38 62 L24 62 L28 43 L4 47 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <rect x="110" y="34" width="28" height="4" fill="#1e293b"/>
-      <rect x="135" y="32" width="7" height="8" rx="1" fill="#475569"/>
-      <path d="M48 21 L86 21 L90 28 L44 28 Z" fill="#0f172a" stroke="${c1}" stroke-width="1.5"/>
-      <rect x="58" y="28" width="18" height="4" fill="#334155"/>`,
-
-    knife: `${grad}
-      <path d="M18 46 Q32 38 56 40 L60 48 Q34 52 18 52 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
-      <path d="M56 38 Q95 32 132 42 Q105 56 58 49 Z" fill="url(#g_${uid})" stroke="#e2e8f0" stroke-width="1"/>
-      <circle cx="26" cy="46" r="3" fill="${c1}"/>`,
-
-    gloves: `${grad}
-      <path d="M24 58 L28 30 Q32 22 38 28 L40 42 L44 22 Q49 16 54 22 L54 40 L59 22 Q64 17 68 23 L67 42 L73 27 Q78 23 81 29 L77 58 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>
-      <path d="M86 58 L90 30 Q94 22 100 28 L102 42 L106 22 Q111 16 116 22 L116 40 L121 22 Q126 17 130 23 L129 42 L135 27 Q140 23 143 29 L139 58 Z" fill="url(#g_${uid})" stroke="#0f172a" stroke-width="2"/>`
-  };
-
-  return `<svg viewBox="0 0 148 76" xmlns="http://www.w3.org/2000/svg">${shapes[type] || shapes.ak}</svg>`;
-}
-
-function getCaseSVG(c1, c2) {
-  return `<svg viewBox="0 0 80 62" xmlns="http://www.w3.org/2000/svg">
-    <rect x="8" y="14" width="64" height="40" rx="6" fill="${c2}" stroke="${c1}" stroke-width="3"/>
-    <path d="M8 26 L72 26" stroke="${c1}" stroke-width="3"/>
-    <rect x="33" y="21" width="14" height="11" rx="2" fill="${c1}"/>
-    <path d="M18 14 L24 8 L56 8 L62 14" fill="none" stroke="${c1}" stroke-width="3"/>
-  </svg>`;
-}
-
-// === BAZA SKRZYNEK I SKINÓW ===
-const RARITIES = {
-  POSPOLITY: { color: "#64748b", label: "Pospolity" },
-  RZADKI: { color: "#3b82f6", label: "Rzadki" },
-  EPICKI: { color: "#a855f7", label: "Epicki" },
-  LEGENDARNY: { color: "#f59e0b", label: "Legendarny" },
-  KONTRABANDA: { color: "#ef4444", label: "Kontrabanda" }
-};
-
-const CASES = [
-  {
-    name: "Starter", price: 250, desc: "Niski koszt, idealna na rozgrzewkę", c1: "#60a5fa", c2: "#1e293b",
-    items: [
-      { name: "Glock-18 | Woda", type: "pistol", colors: ["#38bdf8", "#0284c7"], rarity: "POSPOLITY", value: 80, weight: 40 },
-      { name: "MP9 | Biohazard", type: "smg", colors: ["#4ade80", "#15803d"], rarity: "POSPOLITY", value: 110, weight: 30 },
-      { name: "USP-S | Cyrex", type: "pistol", colors: ["#f87171", "#1e293b"], rarity: "RZADKI", value: 230, weight: 17 },
-      { name: "AK-47 | Czerwona Linia", type: "ak", colors: ["#ef4444", "#111827"], rarity: "EPICKI", value: 620, weight: 9 },
-      { name: "★ Nóż | Szmaragd", type: "knife", colors: ["#10b981", "#047857"], rarity: "LEGENDARNY", value: 2200, weight: 4 }
-    ]
-  },
-  {
-    name: "Cyber Neon", price: 600, desc: "Futurystyczne malowania i wysoki zwrot", c1: "#c084fc", c2: "#2e1065",
-    items: [
-      { name: "P250 | Asiimov", type: "pistol", colors: ["#fb923c", "#f8fafc"], rarity: "POSPOLITY", value: 210, weight: 36 },
-      { name: "MP9 | Neon Rider", type: "smg", colors: ["#e879f9", "#3b82f6"], rarity: "RZADKI", value: 480, weight: 28 },
-      { name: "M4A1-S | Hyper Beast", type: "m4", colors: ["#ec4899", "#06b6d4"], rarity: "EPICKI", value: 1150, weight: 20 },
-      { name: "AWP | Neo-Noir", type: "awp", colors: ["#d946ef", "#1e1b4b"], rarity: "EPICKI", value: 1850, weight: 11 },
-      { name: "★ Rękawice | Pandora", type: "gloves", colors: ["#a855f7", "#3b0764"], rarity: "LEGENDARNY", value: 4900, weight: 5 }
-    ]
-  },
-  {
-    name: "Inferno", price: 1200, desc: "Ogniste skiny i rzadkie kosy", c1: "#f97316", c2: "#431407",
-    items: [
-      { name: "Desert Eagle | Płomień", type: "pistol", colors: ["#facc15", "#dc2626"], rarity: "RZADKI", value: 550, weight: 35 },
-      { name: "AK-47 | Cesarzowa", type: "ak", colors: ["#f59e0b", "#1d4ed8"], rarity: "RZADKI", value: 980, weight: 28 },
-      { name: "M4A4 | Ryk (Howl)", type: "m4", colors: ["#ef4444", "#7f1d1d"], rarity: "EPICKI", value: 2400, weight: 21 },
-      { name: "★ Nóż | Rubin", type: "knife", colors: ["#f43f5e", "#881337"], rarity: "LEGENDARNY", value: 5600, weight: 11 },
-      { name: "★ Nóż | Tygrysi Kieł", type: "knife", colors: ["#fbbf24", "#b45309"], rarity: "KONTRABANDA", value: 8900, weight: 5 }
-    ]
-  },
-  {
-    name: "Arctic Elite", price: 2500, desc: "Skrzynia wysokiego ryzyka dla graczy VIP", c1: "#38bdf8", c2: "#0c4a6e",
-    items: [
-      { name: "M4A1-S | Błękitny Fosfor", type: "m4", colors: ["#38bdf8", "#1d4ed8"], rarity: "RZADKI", value: 1200, weight: 36 },
-      { name: "AK-47 | Wulkan", type: "ak", colors: ["#0ea5e9", "#f8fafc"], rarity: "EPICKI", value: 2300, weight: 29 },
-      { name: "AWP | Meduza", type: "awp", colors: ["#2dd4bf", "#0f766e"], rarity: "EPICKI", value: 4800, weight: 20 },
-      { name: "★ Nóż | Szafir", type: "knife", colors: ["#3b82f6", "#1e3a8a"], rarity: "LEGENDARNY", value: 10500, weight: 10 },
-      { name: "★ Rękawice | Vice", type: "gloves", colors: ["#f472b6", "#22d3ee"], rarity: "KONTRABANDA", value: 16500, weight: 5 }
-    ]
-  },
-  {
-    name: "Dragon Lore", price: 5000, desc: "Najdroższe legendy w całej grze", c1: "#fbbf24", c2: "#451a03",
-    items: [
-      { name: "AK-47 | Złota Arabeska", type: "ak", colors: ["#fde047", "#ca8a04"], rarity: "EPICKI", value: 2600, weight: 38 },
-      { name: "AWP | Gungnir", type: "awp", colors: ["#60a5fa", "#e0f2fe"], rarity: "EPICKI", value: 5400, weight: 28 },
-      { name: "★ Nóż | Lore Złoty", type: "knife", colors: ["#facc15", "#854d0e"], rarity: "LEGENDARNY", value: 11200, weight: 19 },
-      { name: "AWP | Dragon Lore", type: "awp", colors: ["#eab308", "#15803d"], rarity: "KONTRABANDA", value: 24000, weight: 10 },
-      { name: "★ Nóż | Blue Gem", type: "knife", colors: ["#38bdf8", "#2563eb"], rarity: "KONTRABANDA", value: 45000, weight: 5 }
-    ]
-  }
-];
-
-// Unikalna lista wszystkich skinów do Upgradera (posortowana rosnąco po cenie)
-const ALL_SKINS = Array.from(
-  new Map(CASES.flatMap(c => c.items).map(item => [item.name, item])).values()
-).sort((a, b) => a.value - b.value);
-
-// === STAN APLIKACJI ===
-let state = {
-  coins: 5000,
-  selectedCase: 0,
-  openQty: 1,
-  busy: false,
-  inventory: [],
-  upgSelectedIds: [],
-  upgTargetName: null,
-  rouletteChip: 10,
-  rouletteBets: {},
-  rouletteLastResult: null,
-  slotBet: 50,
-  slotSymbols: ["🍒", "🍋", "🍊"],
-  slotMessage: "Trzy takie same symbole wygrywają mnożnik. Stawka jest pobierana przed obrotem.",
-  slotJackpot: false
-};
-
-const $ = id => document.getElementById(id);
-const fmt = n => Math.floor(n).toLocaleString("pl-PL");
-
-// === RENDEROWANIE ===
-function renderWallet() {
-  $("coins").textContent = fmt(state.coins);
-  const totalCost = CASES[state.selectedCase].price * state.openQty;
-  $("openBtn").textContent = `OTWÓRZ ${state.openQty}x (${fmt(totalCost)} monet)`;
-  $("openBtn").disabled = state.busy || state.coins < totalCost;
-}
-
-function renderCases() {
-  const c = CASES[state.selectedCase];
-  $("caseDesc").textContent = c.desc;
-  $("casesGrid").innerHTML = CASES.map((item, idx) => `
-    <button class="case ${idx === state.selectedCase ? "active" : ""}" data-idx="${idx}">
-      ${getCaseSVG(item.c1, item.c2)}
-      <b>${item.name}</b>
-      <small>${fmt(item.price)} monet</small>
-    </button>
-  `).join("");
-
-  document.querySelectorAll(".case").forEach(btn => {
-    btn.onclick = () => {
-      if (state.busy) return;
-      state.selectedCase = +btn.dataset.idx;
-      renderAll();
-      buildIdleReels();
-    };
-  });
-}
-
-function renderLootPreview() {
-  const items = CASES[state.selectedCase].items;
-  const totalWeight = items.reduce((s, x) => s + x.weight, 0);
-  $("lootGrid").innerHTML = items.map(it => {
-    const pct = ((it.weight / totalWeight) * 100).toFixed(1);
-    const rColor = RARITIES[it.rarity].color;
-    return `
-      <div class="loot-card" style="--rarity-color:${rColor}">
-        <span class="chance-pill">${pct}%</span>
-        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
-        <b>${it.name}</b>
-        <small style="color:${rColor}">${RARITIES[it.rarity].label} · ${fmt(it.value)}</small>
-      </div>
-    `;
-  }).join("");
-}
-
-function buildIdleReels() {
-  const container = $("reelsContainer");
-  const c = CASES[state.selectedCase];
-  let html = "";
-  for (let r = 0; r < state.openQty; r++) {
-    let cards = "";
-    for (let i = 0; i < 12; i++) {
-      const it = c.items[i % c.items.length];
-      cards += makeReelCard(it);
-    }
-    html += `<div class="reel-shell"><div class="pointer"></div><div class="reel" id="reel_${r}">${cards}</div></div>`;
-  }
-  container.innerHTML = html;
-}
-
-function makeReelCard(it, isWinner = false) {
-  const rColor = RARITIES[it.rarity].color;
-  return `
-    <div class="reel-card ${isWinner ? "winner" : ""}" style="--rarity-color:${rColor}">
-      ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
-      <div>
-        <b>${it.name}</b>
-        <small>${fmt(it.value)} monet</small>
-      </div>
-    </div>
-  `;
-}
-
-function renderInventory() {
-  const totalVal = state.inventory.reduce((s, x) => s + x.value, 0);
-  $("invTotalVal").textContent = `${fmt(totalVal)} monet`;
-  $("sellAllBtn").disabled = state.busy || state.inventory.length === 0;
-
-  if (!state.inventory.length) {
-    $("inventoryList").innerHTML = `<div class="muted" style="text-align:center;padding:24px 0">Twój ekwipunek jest pusty.<br>Otwórz skrzynkę, aby zdobyć skiny!</div>`;
-    return;
-  }
-
-  $("inventoryList").innerHTML = state.inventory.map(it => {
-    const rColor = RARITIES[it.rarity].color;
-    const inUpg = state.upgSelectedIds.includes(it.uid);
-    return `
-      <div class="inv-item ${inUpg ? "in-upg" : ""}" style="--rarity-color:${rColor}">
-        <div class="inv-left">
-          ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
-          <div class="inv-info">
-            <b title="${it.name}">${it.name}</b>
-            <small style="color:${rColor}">${RARITIES[it.rarity].label} · <span style="color:var(--gold)">${fmt(it.value)}</span></small>
-          </div>
-        </div>
-        <div class="inv-actions">
-          <button class="btn-sm btn-upg-add ${inUpg ? "added" : ""}" data-uid="${it.uid}">
-            ${inUpg ? "✓ Wybrano" : "+ Ulepsz"}
-          </button>
-          <button class="btn-sm btn-sell" data-uid="${it.uid}">Sprzedaj</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  document.querySelectorAll(".btn-sell").forEach(btn => {
-    btn.onclick = () => {
-      if (state.busy) return;
-      const uid = btn.dataset.uid;
-      const idx = state.inventory.findIndex(x => x.uid === uid);
-      if (idx === -1) return;
-      const [sold] = state.inventory.splice(idx, 1);
-      state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== uid);
-      state.coins += Math.floor(sold.value * 0.75);
-      renderAll();
-    };
-  });
-
-  document.querySelectorAll(".btn-upg-add").forEach(btn => {
-    btn.onclick = () => {
-      if (state.busy) return;
-      const uid = btn.dataset.uid;
-      if (state.upgSelectedIds.includes(uid)) {
-        state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== uid);
-      } else {
-        if (state.upgSelectedIds.length >= 4) return;
-        state.upgSelectedIds.push(uid);
-        // Automatycznie przełącz na zakładkę Upgradera, jeśli użytkownik dodaje skin
-        switchTab("upgrader");
-      }
-      renderUpgrader();
-      renderInventory();
-    };
-  });
-}
-
-// === LOSOWANIE SKRZYNEK (1x - 4x) ===
-function pickWeighted(items) {
-  const total = items.reduce((s, x) => s + x.weight, 0);
-  let r = Math.random() * total;
-  for (const it of items) {
-    r -= it.weight;
-    if (r <= 0) return it;
-  }
-  return items[0];
-}
-
-function openCases() {
-  if (state.busy) return;
-  const c = CASES[state.selectedCase];
-  const qty = state.openQty;
-  const cost = c.price * qty;
-
-  if (state.coins < cost) return;
-  state.coins -= cost;
-  state.busy = true;
-  renderWallet();
-  $("resultBanner").textContent = `Otwieranie ${qty}x ${c.name}...`;
-
-  const duration = $("fastSpin").checked ? 1600 : 4800;
-  const winners = [];
-  const winIndex = 26;
-
-  for (let r = 0; r < qty; r++) {
-    const winner = pickWeighted(c.items);
-    winners.push(winner);
-    const pool = [];
-    for (let i = 0; i < 32; i++) {
-      pool.push(c.items[Math.floor(Math.random() * c.items.length)]);
-    }
-    pool[winIndex] = winner;
-
-    const reel = $(`reel_${r}`);
-    reel.style.transition = "none";
-    reel.style.transform = "translateX(0px)";
-    reel.innerHTML = pool.map((it, idx) => makeReelCard(it, false)).join("");
-
-    const shell = reel.parentElement;
-    const cardEl = reel.children[winIndex];
-    const jitter = (Math.random() - 0.5) * 44; // lekkie przesunięcie wewnątrz wygranej karty dla realizmu
-    const targetX = cardEl.offsetLeft + cardEl.offsetWidth / 2 - shell.clientWidth / 2 + jitter;
-
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      reel.style.transition = `transform ${duration}ms cubic-bezier(0.08, 0.82, 0.12, 1)`;
-      reel.style.transform = `translateX(${-targetX}px)`;
-    }));
-  }
-
-  setTimeout(() => {
-    let totalWonValue = 0;
-    winners.forEach((w, r) => {
-      totalWonValue += w.value;
-      const reel = $(`reel_${r}`);
-      if (reel && reel.children[winIndex]) {
-        reel.children[winIndex].classList.add("winner");
-      }
-      state.inventory.unshift({ ...w, uid: Date.now() + "_" + Math.random().toString(36).slice(2) });
-      pushLiveDrop("Ty", w);
-    });
-
-    state.busy = false;
-    const names = winners.map(w => w.name).join(" • ");
-    $("resultBanner").innerHTML = `Wylosowano: <span style="color:#fff;margin:0 6px">${names}</span> (Łączna wartość: ${fmt(totalWonValue)} monet)`;
-    renderAll();
-  }, duration + 150);
-}
-
-// === RULETKA EUROPEJSKA (wirtualne monety) ===
-const ROULETTE_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-const ROULETTE_REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-const OUTSIDE_BETS = [
-  { key: "low", label: "1–18", multiplier: 2, className: "neutral-bet" },
-  { key: "even", label: "PARZYSTE", multiplier: 2, className: "neutral-bet" },
-  { key: "red", label: "CZERWONE", multiplier: 2, className: "red-bet" },
-  { key: "black", label: "CZARNE", multiplier: 2, className: "black-bet" },
-  { key: "odd", label: "NIEPARZYSTE", multiplier: 2, className: "neutral-bet" },
-  { key: "high", label: "19–36", multiplier: 2, className: "neutral-bet" }
-];
-const SLOT_SYMBOLS = [
-  { icon: "🍒", name: "Wiśnie", multiplier: 3 },
-  { icon: "🍋", name: "Cytryny", multiplier: 4 },
-  { icon: "🍊", name: "Pomarańcze", multiplier: 6 },
-  { icon: "🍇", name: "Winogrona", multiplier: 8 },
-  { icon: "🔔", name: "Dzwonki", multiplier: 10 },
-  { icon: "🍉", name: "Arbuzy", multiplier: 12 },
-  { icon: "💎", name: "Diamenty", multiplier: 20 },
-  { icon: "7️⃣", name: "Jackpot", multiplier: 30 }
-];
-
-function rouletteBetTotal() {
-  return Object.values(state.rouletteBets).reduce((sum, amount) => sum + amount, 0);
-}
-
-function renderRoulette() {
-  const wheelNumbers = $("rouletteNumbers");
-  if (!wheelNumbers.children.length) {
-    wheelNumbers.innerHTML = ROULETTE_ORDER.map((number, index) => {
-      const angle = index * (360 / ROULETTE_ORDER.length);
-      const color = number === 0 ? "green" : ROULETTE_REDS.has(number) ? "red" : "black";
-      return `<span class="wheel-number ${color}" data-wheel-number="${number}" style="transform:translate(-50%,-50%) rotate(${angle}deg) translateY(-102px) rotate(${-angle}deg)">${number}</span>`;
-    }).join("");
-  }
-  const wheel = $("rouletteWheel");
-  const slice = 360 / ROULETTE_ORDER.length;
-  const wheelStops = ROULETTE_ORDER.map((number, index) => {
-    const color = number === 0 ? "#087a50" : ROULETTE_REDS.has(number) ? "#a92332" : "#172033";
-    return `${color} ${index * slice}deg ${(index + 1) * slice}deg`;
-  }).join(", ");
-  wheel.style.background = `conic-gradient(from ${-slice / 2}deg, ${wheelStops})`;
-
-  const table = $("rouletteTable");
-  const total = rouletteBetTotal();
-  const disabled = state.busy;
-  const renderBetButton = (key, label, className, gridColumn, gridRow) => {
-    const amount = state.rouletteBets[key] || 0;
-    const cannotAdd = total + state.rouletteChip > state.coins;
-    return `<button class="bet-cell ${className}" data-bet="${key}" style="grid-column:${gridColumn};grid-row:${gridRow}" ${disabled || cannotAdd ? "disabled" : ""} aria-label="Obstaw ${label}">${label}${amount ? `<span class="bet-chip">${fmt(amount)}</span>` : ""}</button>`;
-  };
-  table.innerHTML = renderBetButton("number:0", "0", "number-green zero-cell", 1, 1);
-  for (let column = 0; column < 12; column++) {
-    for (let row = 0; row < 3; row++) {
-      const number = column * 3 + (3 - row);
-      const color = ROULETTE_REDS.has(number) ? "number-red" : "number-black";
-      table.insertAdjacentHTML("beforeend", renderBetButton(`number:${number}`, String(number), color, column + 2, row + 1));
-    }
-  }
-  table.querySelectorAll(".bet-cell").forEach(button => {
-    button.onclick = () => addRouletteBet(button.dataset.bet);
-  });
-
-  $("outsideBets").innerHTML = OUTSIDE_BETS.map(bet =>
-    renderBetButton(bet.key, bet.label, bet.className, "auto", "auto")
-  ).join("");
-  $("outsideBets").querySelectorAll(".bet-cell").forEach(button => {
-    button.onclick = () => addRouletteBet(button.dataset.bet);
-  });
-
-  document.querySelectorAll(".chip-btn").forEach(button => {
-    button.classList.toggle("active", +button.dataset.chip === state.rouletteChip);
-    button.disabled = state.busy;
-    button.onclick = () => {
-      if (state.busy) return;
-      state.rouletteChip = +button.dataset.chip;
-      renderRoulette();
-    };
-  });
-  $("rouletteBetTotal").textContent = `Stawki: ${fmt(total)} monet`;
-  $("spinRouletteBtn").disabled = disabled || total === 0 || total > state.coins;
-  $("clearBetsBtn").disabled = disabled || total === 0;
-
-  const result = state.rouletteLastResult;
-  const resultEl = $("rouletteResult");
-  resultEl.textContent = result === null ? "—" : result;
-  resultEl.className = `roulette-result-number ${result === null || result === 0 ? "green" : ROULETTE_REDS.has(result) ? "red" : ""}`;
-  if (result !== null) {
-    wheelNumbers.querySelectorAll(".wheel-number").forEach(el => {
-      el.classList.toggle("hit", +el.dataset.wheelNumber === result);
-    });
-  }
-}
-
-function renderSlots() {
-  state.slotSymbols.forEach((symbol, index) => {
-    $(`slotSymbol${index}`).textContent = symbol;
-  });
-  document.querySelectorAll(".slot-bet-btn").forEach(button => {
-    const bet = +button.dataset.slotBet;
-    button.classList.toggle("active", bet === state.slotBet);
-    button.disabled = state.busy || bet > state.coins;
-    button.onclick = () => {
-      if (state.busy || bet > state.coins) return;
-      state.slotBet = bet;
-      renderSlots();
-    };
-  });
-  $("spinSlotsBtn").textContent = `ZAKRĘĆ · ${fmt(state.slotBet)} MONET`;
-  $("spinSlotsBtn").disabled = state.busy || state.coins < state.slotBet;
-  $("slotMessage").textContent = state.slotMessage;
-  $("slotMessage").className = `result-banner slot-message${state.slotJackpot ? " jackpot-message" : ""}`;
-  $("slotMachine").classList.toggle("jackpot", state.slotJackpot);
-}
-
-function spinSlots() {
-  if (state.busy || state.coins < state.slotBet) return;
-
-  state.coins -= state.slotBet;
-  state.busy = true;
-  state.slotJackpot = false;
-  state.slotMessage = "Bębny ruszyły…";
-  renderWallet();
-  renderSlots();
-
-  const reels = $("slotReels");
-  const symbols = Array.from({ length: 3 }, () =>
-    SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]
-  );
-  const windows = Array.from(reels.querySelectorAll(".slot-window"));
-
-  windows.forEach((window, index) => {
-    window.classList.add("spinning");
-    setTimeout(() => {
-      $(`slotSymbol${index}`).textContent = symbols[index].icon;
-      window.classList.remove("spinning");
-    }, 850 + index * 520);
-  });
-
-  setTimeout(() => {
-    const match = symbols.every(symbol => symbol.icon === symbols[0].icon);
-    const payout = match ? state.slotBet * symbols[0].multiplier : 0;
-    state.coins += payout;
-    state.slotSymbols = symbols.map(symbol => symbol.icon);
-    state.slotJackpot = match && symbols[0].name === "Jackpot";
-    state.slotMessage = payout > 0
-      ? `${state.slotJackpot ? "JACKPOT! " : "Wygrana! "}${symbols[0].icon} ${symbols[0].name} · ${symbols[0].multiplier}x · wypłata ${fmt(payout)} monet.`
-      : `Brak wygranej · stawka ${fmt(state.slotBet)} monet. Spróbuj ponownie.`;
-    state.busy = false;
-    renderAll();
-  }, 2550);
-}
-
-function addRouletteBet(key) {
-  if (state.busy || rouletteBetTotal() + state.rouletteChip > state.coins) return;
-  state.rouletteBets[key] = (state.rouletteBets[key] || 0) + state.rouletteChip;
-  renderRoulette();
-}
-
-function spinRoulette() {
-  const totalBet = rouletteBetTotal();
-  if (state.busy || totalBet <= 0 || totalBet > state.coins) return;
-
-  const bets = { ...state.rouletteBets };
-  const resultIndex = Math.floor(Math.random() * ROULETTE_ORDER.length);
-  const result = ROULETTE_ORDER[resultIndex];
-  const rotation = 360 * 6 - resultIndex * (360 / ROULETTE_ORDER.length);
-  state.coins -= totalBet;
-  state.rouletteBets = {};
-  state.busy = true;
-  $("rouletteMessage").className = "result-banner roulette-message";
-  $("rouletteMessage").textContent = "Koło się kręci…";
-  $("rouletteStatus").textContent = "Losowanie trwa — powodzenia!";
-  renderWallet();
-  renderRoulette();
-
-  const wheel = $("rouletteWheel");
-  wheel.classList.add("spinning");
-  wheel.style.transition = "none";
-  wheel.style.transform = "rotate(0deg)";
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    wheel.style.transition = "transform 5.2s cubic-bezier(.08,.75,.12,1)";
-    wheel.style.transform = `rotate(${rotation}deg)`;
-  }));
-
-  setTimeout(() => {
-    let payout = 0;
-    for (const [key, amount] of Object.entries(bets)) {
-      let multiplier = 0;
-      if (key === `number:${result}`) multiplier = 36;
-      else if (result !== 0) {
-        const color = ROULETTE_REDS.has(result) ? "red" : "black";
-        if (key === color) multiplier = 2;
-        if (key === "even" && result % 2 === 0) multiplier = 2;
-        if (key === "odd" && result % 2 === 1) multiplier = 2;
-        if (key === "low" && result <= 18) multiplier = 2;
-        if (key === "high" && result >= 19) multiplier = 2;
-      }
-      payout += amount * multiplier;
-    }
-
-    state.coins += payout;
-    state.rouletteLastResult = result;
-    state.busy = false;
-    wheel.classList.remove("spinning");
-    $("rouletteStatus").textContent = `${result === 0 ? "Zielone zero" : ROULETTE_REDS.has(result) ? "Czerwone" : "Czarne"} · stawki ${fmt(totalBet)} · wypłata ${fmt(payout)}`;
-    $("rouletteMessage").className = `result-banner roulette-message ${payout > 0 ? "win-message" : "lose-message"}`;
-    $("rouletteMessage").textContent = payout > 0
-      ? `Trafienie! Wypłata ${fmt(payout)} monet · wynik netto ${payout - totalBet >= 0 ? "+" : ""}${fmt(payout - totalBet)} monet.`
-      : `Brak trafienia — przegrana stawka ${fmt(totalBet)} monet.`;
-    renderAll();
-    $("rouletteResult").classList.add("win");
-  }, 5350);
-}
-
-// === LOGIKA UPGRADERA ===
-function renderUpgrader() {
-  const selectedItems = state.inventory.filter(x => state.upgSelectedIds.includes(x.uid));
-  const offerVal = selectedItems.reduce((s, x) => s + x.value, 0);
-
-  $("upgCount").textContent = selectedItems.length;
-  $("upgOfferVal").textContent = `${fmt(offerVal)} monet`;
-
-  if (!selectedItems.length) {
-    $("upgSelectedList").innerHTML = `<span class="muted" style="text-align:center">Kliknij „+ Ulepsz” przy przedmiotach w ekwipunku po prawej</span>`;
-  } else {
-    $("upgSelectedList").innerHTML = selectedItems.map(it => `
-      <div class="upg-mini-item" data-uid="${it.uid}" title="Kliknij, aby usunąć">
-        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
-        <b>${it.name}</b>
-        <span>${fmt(it.value)}</span>
-      </div>
-    `).join("");
-
-    document.querySelectorAll(".upg-mini-item").forEach(el => {
-      el.onclick = () => {
-        if (state.busy) return;
-        state.upgSelectedIds = state.upgSelectedIds.filter(id => id !== el.dataset.uid);
-        renderUpgrader();
-        renderInventory();
-      };
-    });
-  }
-
-  // Lista celów
-  $("targetGrid").innerHTML = ALL_SKINS.map(it => {
-    const rColor = RARITIES[it.rarity].color;
-    const isActive = state.upgTargetName === it.name;
-    return `
-      <div class="target-card ${isActive ? "active" : ""}" data-name="${it.name}" style="--rarity-color:${rColor}">
-        ${getWeaponSVG(it.type, it.colors[0], it.colors[1])}
-        <b>${it.name}</b>
-        <span>${fmt(it.value)} monet</span>
-      </div>
-    `;
-  }).join("");
-
-  document.querySelectorAll(".target-card").forEach(card => {
-    card.onclick = () => {
-      if (state.busy) return;
-      state.upgTargetName = card.dataset.name;
-      renderUpgrader();
-    };
-  });
-
-  // Podgląd celu i obliczenie szansy
-  const targetObj = ALL_SKINS.find(x => x.name === state.upgTargetName);
-  if (!targetObj) {
-    $("upgTargetVal").textContent = "0 monet";
-    $("upgTargetPreview").innerHTML = `<span class="muted">Wybierz docelowy skin z listy poniżej</span>`;
-  } else {
-    $("upgTargetVal").textContent = `${fmt(targetObj.value)} monet`;
-    $("upgTargetPreview").innerHTML = `
-      ${getWeaponSVG(targetObj.type, targetObj.colors[0], targetObj.colors[1])}
-      <div style="font-weight:800;font-size:13px;margin-top:4px">${targetObj.name}</div>
-      <small style="color:${RARITIES[targetObj.rarity].color}">${RARITIES[targetObj.rarity].label}</small>
-    `;
-  }
-
-  let chance = 0;
-  let multi = 0;
-  if (offerVal > 0 && targetObj && targetObj.value > offerVal) {
-    multi = targetObj.value / offerVal;
-    chance = Math.min(80, Math.max(1, (offerVal / targetObj.value) * 92));
-  }
-
-  $("upgChance").textContent = `${chance.toFixed(1)}%`;
-  $("upgMulti").textContent = multi > 0 ? `Mnożnik: ${multi.toFixed(2)}x` : "Wybierz droższy cel";
-
-  const deg = (chance / 100) * 360;
-  $("wheelRing").style.background = `conic-gradient(var(--green) 0deg ${deg}deg, #1e293b ${deg}deg 360deg)`;
-  $("upgradeBtn").disabled = state.busy || chance <= 0;
-}
-
-function runUpgrade() {
-  if (state.busy) return;
-  const selectedItems = state.inventory.filter(x => state.upgSelectedIds.includes(x.uid));
-  const offerVal = selectedItems.reduce((s, x) => s + x.value, 0);
-  const targetObj = ALL_SKINS.find(x => x.name === state.upgTargetName);
-  if (!offerVal || !targetObj || targetObj.value <= offerVal) return;
-
-  const chance = Math.min(80, Math.max(1, (offerVal / targetObj.value) * 92));
-  const winAngleLimit = (chance / 100) * 360;
-
-  // Losujemy kąt zatrzymania wskazówki (0 - 360 stopni)
-  const stopAngle = Math.random() * 360;
-  const isWin = stopAngle <= winAngleLimit;
-  const totalSpin = 360 * 5 + stopAngle;
-
-  state.busy = true;
-  $("upgradeBtn").disabled = true;
-  $("upgResultBanner").textContent = "Trwa ulepszanie...";
-
-  const arm = $("wheelNeedleArm");
-  arm.style.transition = "none";
-  arm.style.transform = "rotate(0deg)";
-
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    arm.style.transition = "transform 3.8s cubic-bezier(0.1, 0.85, 0.15, 1)";
-    arm.style.transform = `rotate(${totalSpin}deg)`;
-  }));
-
-  setTimeout(() => {
-    // Usuwamy zużyte skiny z ekwipunku
-    state.inventory = state.inventory.filter(x => !state.upgSelectedIds.includes(x.uid));
-    state.upgSelectedIds = [];
-    state.busy = false;
-
-    if (isWin) {
-      state.inventory.unshift({ ...targetObj, uid: Date.now() + "_" + Math.random().toString(36).slice(2) });
-      $("upgResultBanner").innerHTML = `<span style="color:var(--green)">✓ SUKCES!</span>&nbsp;Ulepszono do <b style="color:#fff;margin-left:4px">${targetObj.name}</b>!`;
-      pushLiveDrop("Ty (Upgrade)", targetObj);
-    } else {
-      $("upgResultBanner").innerHTML = `<span style="color:var(--red)">✕ PORAŻKA!</span>&nbsp;Wskazówka zatrzymała się poza zielonym polem.`;
-    }
-
-    renderAll();
-  }, 3950);
-}
-
-// === LIVE FEED SYMULACJA ===
-const FAKE_USERS = ["Kacper_CS", "MatiPL", "Sniper99", "Viper", "Niko", "ZywOo_Fan", "Oskar", "Majkel"];
-function pushLiveDrop(user, item) {
-  const feed = $("liveFeed");
-  const rColor = RARITIES[item.rarity].color;
-  const chip = document.createElement("div");
-  chip.className = "live-chip";
-  chip.style.borderBottom = `2px solid ${rColor}`;
-  chip.innerHTML = `<span style="color:var(--muted)">${user}:</span> <b style="color:${rColor}">${item.name}</b>`;
-  feed.prepend(chip);
-  if (feed.children.length > 8) feed.lastElementChild.remove();
-}
-
-// === PRZEŁĄCZANIE ZAKŁADEK I EVENTY ===
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
-  $("tab-cases").classList.toggle("hidden", tabName !== "cases");
-  $("tab-upgrader").classList.toggle("hidden", tabName !== "upgrader");
-  $("tab-roulette").classList.toggle("hidden", tabName !== "roulette");
-  $("tab-slots").classList.toggle("hidden", tabName !== "slots");
-}
-
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.onclick = () => {
-    if (state.busy) return;
-    switchTab(btn.dataset.tab);
-  };
-});
-
-document.querySelectorAll(".qty-btn").forEach(btn => {
-  btn.onclick = () => {
-    if (state.busy) return;
-    state.openQty = +btn.dataset.qty;
-    document.querySelectorAll(".qty-btn").forEach(b => b.classList.toggle("active", b === btn));
-    renderWallet();
-    buildIdleReels();
-  };
-});
-
-$("openBtn").onclick = openCases;
-$("upgradeBtn").onclick = runUpgrade;
-$("spinRouletteBtn").onclick = spinRoulette;
-$("spinSlotsBtn").onclick = spinSlots;
-$("clearBetsBtn").onclick = () => {
-  if (state.busy) return;
-  state.rouletteBets = {};
-  renderRoulette();
-};
-
-$("clearUpgBtn").onclick = () => {
-  if (state.busy) return;
-  state.upgSelectedIds = [];
-  renderUpgrader();
-  renderInventory();
-};
-
-$("sellAllBtn").onclick = () => {
-  if (state.busy || !state.inventory.length) return;
-  const sum = state.inventory.reduce((s, x) => s + Math.floor(x.value * 0.75), 0);
-  state.coins += sum;
-  state.inventory = [];
-  state.upgSelectedIds = [];
-  renderAll();
-};
-
-$("dailyBtn").onclick = () => {
-  state.coins += 1000;
-  renderWallet();
-};
-
-function renderAll() {
-  renderWallet();
-  renderCases();
-  renderLootPreview();
-  renderInventory();
-  renderUpgrader();
-  renderRoulette();
-  renderSlots();
-}
-
-// Start aplikacji
-for (let i = 0; i < 5; i++) {
-  const randItem = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
-  pushLiveDrop(FAKE_USERS[i], randItem);
-}
-setInterval(() => {
-  const randUser = FAKE_USERS[Math.floor(Math.random() * FAKE_USERS.length)];
-  const randItem = ALL_SKINS[Math.floor(Math.random() * ALL_SKINS.length)];
-  pushLiveDrop(randUser, randItem);
-}, 5500);
-
-renderAll();
-buildIdleReels();
-</script>
-</body>
-</html>
-
+  .target-card s
